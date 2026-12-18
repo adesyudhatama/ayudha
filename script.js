@@ -1,19 +1,59 @@
-/* ── Page Loader ─────────────────────────────────────────────────────────── */
+/* ── Page Loader (Mecha Split-Shutter Boot Sequence) ─────────────────────── */
 const pageLoader = document.querySelector(".page-loader");
 
-const hideLoader = () => {
-  if (!pageLoader || pageLoader.classList.contains("is-hidden")) return;
-  pageLoader.classList.add("is-hidden");
-  window.setTimeout(() => {
-    pageLoader.remove();
-  }, 400);
-};
+if (pageLoader) {
+  const pctEl = document.getElementById("loader-pct");
+  const segments = Array.from(pageLoader.querySelectorAll(".loader-segments i"));
+  const reduceBoot = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let bootClosed = false;
 
-window.addEventListener("load", () => {
-  window.setTimeout(hideLoader, 420);
-});
+  const finishBoot = () => {
+    if (bootClosed) return;
+    bootClosed = true;
+    if (reduceBoot) {
+      pageLoader.remove();
+      return;
+    }
+    pageLoader.classList.add("is-unlocking");
+    window.setTimeout(() => {
+      pageLoader.classList.add("is-opening");
+      window.setTimeout(() => {
+        pageLoader.remove();
+      }, 650);
+    }, 240);
+  };
 
-window.setTimeout(hideLoader, 1400);
+  if (reduceBoot) {
+    finishBoot();
+  } else {
+    const startTime = performance.now();
+    const duration = 760;
+
+    const tickBoot = (now) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const pct = Math.round(eased * 100);
+
+      if (pctEl) {
+        pctEl.textContent = `${String(pct).padStart(2, "0")}%`;
+      }
+
+      const litCount = Math.ceil(eased * segments.length);
+      segments.forEach((seg, i) => {
+        seg.classList.toggle("is-lit", i < litCount);
+      });
+
+      if (t < 1) {
+        window.requestAnimationFrame(tickBoot);
+      } else {
+        window.setTimeout(finishBoot, 90);
+      }
+    };
+
+    window.requestAnimationFrame(tickBoot);
+    window.setTimeout(finishBoot, 1900);
+  }
+}
 
 /* ── Theme Toggle (Icon-Only Spring Shuttle + Smooth Circular Ripple) ────── */
 const root = document.documentElement;
@@ -270,12 +310,14 @@ const updateHeader = () => {
   const headerHasFocus = siteHeader?.contains(document.activeElement);
 
   if (Math.abs(delta) >= 8 && siteHeader) {
-    if (delta > 0 && currentY > 140 && !headerHasFocus) {
-      siteHeader.classList.add("nav-hidden");
+    if (delta > 0 && currentY > 120 && !headerHasFocus) {
+      siteHeader.classList.add("is-minimized");
     } else {
-      siteHeader.classList.remove("nav-hidden");
+      siteHeader.classList.remove("is-minimized");
     }
     lastScrollY = currentY;
+  } else if (siteHeader && currentY <= 40) {
+    siteHeader.classList.remove("is-minimized");
   }
 
   /* Update Floating Mecha Scroll-to-Top visibility & progress gauge */
@@ -293,7 +335,7 @@ const updateHeader = () => {
 const scrollTopBtn = document.getElementById("scroll-top-btn");
 const scrollToTop = () => {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  siteHeader?.classList.remove("nav-hidden");
+  siteHeader?.classList.remove("is-minimized");
   window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
 };
 
