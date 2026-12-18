@@ -15,20 +15,68 @@ window.addEventListener("load", () => {
 
 window.setTimeout(hideLoader, 1400);
 
-/* ── Theme Toggle (Light Hull / Dark Hull) ───────────────────────────────── */
+/* ── Theme Toggle (Icon-Only Spring Shuttle + Smooth Circular Ripple) ────── */
 const root = document.documentElement;
 const themeToggle = document.getElementById("theme-toggle");
-const themeLabel = themeToggle?.querySelector(".theme-toggle-label");
+const themeShuttle = themeToggle?.querySelector(".theme-shuttle");
 
-const applyTheme = (theme) => {
+let shuttleX = 0;
+let shuttleTarget = 0;
+let shuttleVel = 0;
+let shuttleRaf = null;
+
+const stepShuttle = () => {
+  const force = (shuttleTarget - shuttleX) * 0.2;
+  shuttleVel = (shuttleVel + force) * 0.68;
+  shuttleX += shuttleVel;
+
+  /* Subtle velocity-based horizontal stretch for tactile spring physics */
+  const stretch = Math.min(0.14, Math.abs(shuttleVel) * 0.018);
+  const sx = 1 + stretch;
+  const sy = 1 - stretch * 0.45;
+
+  if (themeShuttle) {
+    themeShuttle.style.transform = `translate3d(${shuttleX.toFixed(2)}px, 0, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+  }
+
+  if (Math.abs(shuttleTarget - shuttleX) < 0.05 && Math.abs(shuttleVel) < 0.05) {
+    shuttleX = shuttleTarget;
+    shuttleVel = 0;
+    if (themeShuttle) {
+      themeShuttle.style.transform = `translate3d(${shuttleX}px, 0, 0) scale(1, 1)`;
+    }
+    shuttleRaf = null;
+  } else {
+    shuttleRaf = window.requestAnimationFrame(stepShuttle);
+  }
+};
+
+const moveShuttle = (isDark, instant = false) => {
+  shuttleTarget = isDark ? 36 : 0;
+  if (instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    shuttleX = shuttleTarget;
+    shuttleVel = 0;
+    if (themeShuttle) {
+      themeShuttle.style.transform = `translate3d(${shuttleX}px, 0, 0)`;
+    }
+    return;
+  }
+  if (shuttleRaf === null) {
+    shuttleRaf = window.requestAnimationFrame(stepShuttle);
+  }
+};
+
+const applyTheme = (theme, instant = false) => {
   const isDark = theme === "dark";
   root.setAttribute("data-theme", isDark ? "dark" : "light");
   if (themeToggle) {
     themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeToggle.setAttribute(
+      "aria-label",
+      isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"
+    );
   }
-  if (themeLabel) {
-    themeLabel.textContent = isDark ? "Mode Terang" : "Mode Gelap";
-  }
+  moveShuttle(isDark, instant);
 };
 
 const savedTheme = (() => {
@@ -39,12 +87,12 @@ const savedTheme = (() => {
   }
 })();
 
-applyTheme(savedTheme === "dark" ? "dark" : "light");
+applyTheme(savedTheme === "dark" ? "dark" : "light", true);
 
 themeToggle?.addEventListener("click", (event) => {
   const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
   const save = () => {
-    applyTheme(next);
+    applyTheme(next, false);
     try {
       window.localStorage.setItem("ayudha-theme", next);
     } catch {
@@ -81,7 +129,7 @@ themeToggle?.addEventListener("click", (event) => {
             ]
           },
           {
-            duration: 580,
+            duration: 680,
             easing: "cubic-bezier(0.22, 1, 0.36, 1)",
             pseudoElement: "::view-transition-new(root)"
           }
@@ -95,7 +143,7 @@ themeToggle?.addEventListener("click", (event) => {
     ripple.className = "theme-ripple-fallback";
     ripple.style.setProperty("--rx", `${x}px`);
     ripple.style.setProperty("--ry", `${y}px`);
-    ripple.style.background = next === "dark" ? "#0b0d12" : "#eceef2";
+    ripple.style.background = next === "dark" ? "#111318" : "#eceef2";
     document.body.appendChild(ripple);
     void ripple.offsetWidth;
     ripple.style.clipPath = `circle(${maxRadius}px at ${x}px ${y}px)`;
@@ -103,7 +151,7 @@ themeToggle?.addEventListener("click", (event) => {
       save();
       ripple.style.opacity = "0";
       window.setTimeout(() => ripple.remove(), 260);
-    }, 320);
+    }, 340);
   }
 });
 
@@ -329,7 +377,8 @@ if (!prefersReducedMotion) {
   const outerRing = gyroCore?.querySelector(".reticle-outer");
   const coreLogo = gyroCore?.querySelector(".chassis-logo-core");
   const heroChassis = document.querySelector(".hero-chassis");
-  const backdropSvg = document.querySelector(".mecha-frame-svg");
+  const backdropBack = document.querySelector(".mecha-layer-back");
+  const backdropFront = document.querySelector(".mecha-layer-front");
 
   let dialDetent = 0;
   let coreDx = 0;
@@ -362,10 +411,14 @@ if (!prefersReducedMotion) {
     renderCoreLogo();
   });
 
-  const backdropSpring = createSpring(0.085, 0.78, (y) => {
-    if (backdropSvg) {
-      const shift = Math.min(Math.max(-y * 0.06, -90), 90);
-      backdropSvg.style.transform = `translate3d(0, ${shift.toFixed(2)}px, 0)`;
+  const backdropSpring = createSpring(0.08, 0.78, (y) => {
+    if (backdropBack) {
+      const shiftBack = Math.min(Math.max(-y * 0.03, -40), 40);
+      backdropBack.style.transform = `translate3d(0, ${shiftBack.toFixed(2)}px, 0)`;
+    }
+    if (backdropFront) {
+      const shiftFront = Math.min(Math.max(-y * 0.07, -40), 40);
+      backdropFront.style.transform = `translate3d(0, ${shiftFront.toFixed(2)}px, 0)`;
     }
   });
 

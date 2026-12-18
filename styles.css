@@ -1,36 +1,38 @@
 /* ==========================================================================
    AYUDHA — Architectural Mecha-Panel Design System
-   Palette: High-contrast Chalk (#ECEEF2) + Obsidian (#0E1015) + AYUDHA Rose (#C4185E / #FF5C9E)
-   Typography: Chakra Petch (Display) + Plus Jakarta Sans (Body) + IBM Plex Mono (Indices)
+   Palette: Chalk + Anodized Gunmetal / Carbon Graphite + AYUDHA Rose
+   Typography: Chakra Petch (Display) + Exo 2 (Mecha Body) + IBM Plex Mono (Indices)
    ========================================================================== */
 
 :root {
   --font-display: "Chakra Petch", sans-serif;
-  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "Exo 2", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  /* Light Hull (Default — stark technical chalk + obsidian interlocking bays) */
+  /* Light Hull — Architectural Chalk + Anodized Titanium Gunmetal */
   --bg: #eceef2;
   --surface: #f7f8fa;
-  --surface-recessed: #e1e5ec;
-  --ink: #0e1015;
-  --ink-muted: #434956;
-  --line: #b8c0ce;
-  --line-strong: #636b7a;
-  --seam-stroke: rgba(14, 16, 21, 0.12);
+  --surface-recessed: #e2e6ee;
+  --ink: #1a1d24;
+  --ink-muted: #474e5d;
+  --line: #bcc4d3;
+  --line-strong: #677082;
+  --hull-plate: rgba(30, 34, 43, 0.045);
+  --seam-stroke: rgba(30, 34, 43, 0.16);
+  --seam-accent: rgba(196, 24, 94, 0.55);
 
-  /* Interlocking Dark Chassis Plates */
-  --chassis-bg: #0e1015;
-  --chassis-surface: #171a22;
-  --chassis-line: #343b4a;
+  /* Interlocking Gunmetal-Grey Mecha Chassis Plates */
+  --chassis-bg: #1e222b;
+  --chassis-surface: #282d38;
+  --chassis-line: #464f61;
   --chassis-ink: #f4f6f9;
-  --chassis-muted: #b4bcc9;
+  --chassis-muted: #c2c9d6;
 
   /* Brand Accent (from AYUDHA logo) */
   --accent: #c4185e;
   --accent-hover: #a6124e;
   --accent-ink: #ffffff;
-  --accent-on-dark: #ff5c9e;
+  --accent-on-dark: #ff66a3;
 
   /* Architectural Geometry */
   --cut-sm: 10px;
@@ -44,25 +46,28 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0b0d12;
-  --surface: #14171f;
-  --surface-recessed: #1c202b;
+  /* Dark Hull — Matte Carbon + Machined Graphite + Titanium-Steel Chassis */
+  --bg: #111318;
+  --surface: #1a1e26;
+  --surface-recessed: #212631;
   --ink: #f4f6f9;
-  --ink-muted: #b4bcc9;
-  --line: #343b4a;
-  --line-strong: #7e889b;
-  --seam-stroke: rgba(244, 246, 249, 0.1);
+  --ink-muted: #bcc4d3;
+  --line: #343c4d;
+  --line-strong: #6c778f;
+  --hull-plate: rgba(244, 246, 249, 0.035);
+  --seam-stroke: rgba(244, 246, 249, 0.14);
+  --seam-accent: rgba(255, 112, 169, 0.55);
 
-  --chassis-bg: #171b24;
-  --chassis-surface: #202533;
-  --chassis-line: #434c60;
+  --chassis-bg: #252b37;
+  --chassis-surface: #2e3544;
+  --chassis-line: #4d576c;
   --chassis-ink: #f4f6f9;
-  --chassis-muted: #b4bcc9;
+  --chassis-muted: #c5cddc;
 
-  --accent: #ff5c9e;
-  --accent-hover: #ff7ab0;
-  --accent-ink: #0e1015;
-  --accent-on-dark: #ff5c9e;
+  --accent: #ff70a9;
+  --accent-hover: #ff8ab9;
+  --accent-ink: #111318;
+  --accent-on-dark: #ff70a9;
 }
 
 /* ── Base Reset ───────────────────────────────────────────────────────────── */
@@ -141,7 +146,7 @@ h1, h2, h3, p, dl, dt, dd, ul {
   z-index: 300;
   display: grid;
   place-items: center;
-  background: #0e1015;
+  background: #161920;
   color: #f4f6f9;
   transition: opacity 0.35s var(--ease), visibility 0.35s var(--ease);
 }
@@ -216,7 +221,7 @@ h1, h2, h3, p, dl, dt, dd, ul {
   to { transform: scaleX(1); }
 }
 
-/* ── Architectural Mecha Backdrop Seams & Section Dividers ────────────────── */
+/* ── Architectural Mecha Backdrop Seams & Armor Hull Plates ───────────────── */
 .mecha-backdrop {
   position: fixed;
   inset: 0;
@@ -226,10 +231,13 @@ h1, h2, h3, p, dl, dt, dd, ul {
   color: var(--seam-stroke);
 }
 
-.mecha-frame-svg {
+.mecha-layer {
+  position: absolute;
+  inset: -40px 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% + 80px);
   display: block;
+  will-change: transform;
 }
 
 .site-header,
@@ -280,14 +288,27 @@ main,
   opacity: 0.65;
 }
 
-/* ── Header ───────────────────────────────────────────────────────────────── */
+/* ── Header: Architectural Mecha Command Bridge ───────────────────────────── */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 100;
   background: var(--surface);
-  border-bottom: 1px solid var(--line);
-  transition: transform 0.28s var(--ease);
+  border-top: 2px solid var(--chassis-bg);
+  border-bottom: 1px solid var(--line-strong);
+  transition: transform 0.28s var(--ease), background-color 0.25s var(--ease);
+}
+
+/* Subtle bottom-right structural hatch rail on the navbar */
+.site-header::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+  width: 140px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, var(--chassis-bg) 35%, var(--accent) 100%);
+  pointer-events: none;
 }
 
 .site-header.nav-hidden {
@@ -297,7 +318,7 @@ main,
 .header-inner {
   width: min(var(--container), calc(100% - 32px));
   margin-inline: auto;
-  min-height: 58px;
+  height: 58px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -308,27 +329,23 @@ main,
   position: relative;
   display: inline-flex;
   align-self: flex-start;
-  margin-top: 8px;
-  margin-bottom: -18px;
+  margin-top: 0;
   z-index: 5;
   filter: drop-shadow(0 8px 18px rgba(14, 16, 21, 0.24));
-  transition: transform 0.26s var(--ease-spring), filter 0.26s var(--ease);
+  transition: filter 0.26s var(--ease);
 }
 
-.brand:hover {
-  transform: translateY(2px);
-}
-
-/* Continuous 1px bevel overhanging mecha crest card */
+/* Continuous 1px bevel overhanging mecha crest card (clean 90-deg junction with navbar line) */
 .brand-card {
   display: inline-flex;
-  padding: 1px;
+  height: 76px;
+  padding: 0 1px 1px 1px;
   background: var(--chassis-line);
   clip-path: polygon(
     0 0,
     100% 0,
-    100% calc(100% - 14px),
-    calc(100% - 14px) 100%,
+    100% calc(100% - 13px),
+    calc(100% - 13px) 100%,
     10px 100%,
     0 calc(100% - 10px)
   );
@@ -344,15 +361,16 @@ main,
   display: inline-flex;
   align-items: center;
   gap: 11px;
-  padding: 9px 16px 10px 10px;
+  height: 100%;
+  padding: 0 16px 2px 11px;
   background: var(--chassis-bg);
   color: var(--chassis-ink);
   overflow: hidden;
   clip-path: polygon(
     0 0,
     100% 0,
-    100% calc(100% - 13px),
-    calc(100% - 13px) 100%,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
     9px 100%,
     0 calc(100% - 9px)
   );
@@ -465,18 +483,17 @@ main,
 
 @media (min-width: 640px) {
   .header-inner {
-    min-height: 68px;
+    height: 68px;
     gap: 16px;
   }
 
-  .brand {
-    margin-top: 6px;
-    margin-bottom: -20px;
+  .brand-card {
+    height: 86px;
   }
 
   .brand-card-inner {
     gap: 14px;
-    padding: 12px 24px 14px 14px;
+    padding: 0 24px 2px 14px;
   }
 
   .brand-plate {
@@ -526,33 +543,66 @@ main,
 
 .desktop-nav {
   display: none;
-  align-items: center;
-  gap: 6px;
+  align-items: stretch;
+  background: var(--surface-recessed);
+  border: 1px solid var(--line);
+  padding: 2px;
+  gap: 2px;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
 
 .desktop-nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 12px;
-  font-size: 0.9rem;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 15px;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
   font-weight: 600;
+  letter-spacing: 0.03em;
   color: var(--ink-muted);
-  border-bottom: 2px solid transparent;
-  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+  transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
 }
 
-.desktop-nav a:hover,
-.desktop-nav a.is-active {
+.desktop-nav a::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.26s var(--ease-spring);
+}
+
+.desktop-nav a:hover {
   color: var(--ink);
-  border-bottom-color: var(--accent);
+  background: var(--surface);
+}
+
+.desktop-nav a.is-active {
+  color: var(--chassis-ink);
+  background: var(--chassis-bg);
+}
+
+.desktop-nav a.is-active::after,
+.desktop-nav a:hover::after {
+  transform: scaleX(1);
 }
 
 .nav-idx {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  font-weight: 600;
   color: var(--accent);
+}
+
+.desktop-nav a.is-active .nav-idx {
+  color: var(--accent-on-dark);
 }
 
 .header-controls {
@@ -561,11 +611,12 @@ main,
   gap: 10px;
 }
 
-/* Chamfered Mecha Hardware Theme Switch (Continuous 1px bevel border) */
+/* Icon-Only Chamfered Mecha Sliding Theme Toggle */
 .theme-toggle {
   display: inline-flex;
   padding: 1px;
-  min-height: 44px;
+  width: 82px;
+  height: 44px;
   border: none;
   background: var(--line-strong);
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
@@ -577,96 +628,65 @@ main,
 }
 
 .theme-toggle-inner {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 42px;
-  padding: 0 12px 0 0;
-  background: var(--surface-recessed);
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 0.84rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
-  transition: background-color 0.22s var(--ease);
-}
-
-.theme-toggle:hover .theme-toggle-inner {
-  background: var(--surface);
-}
-
-.theme-icon-wrap {
   position: relative;
-  width: 38px;
-  height: 42px;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  background: var(--surface-recessed);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  transition: background-color 0.25s var(--ease);
+}
+
+/* Physics-driven sliding gunmetal shuttle */
+.theme-shuttle {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 36px;
+  height: 34px;
+  background: var(--chassis-bg);
+  border: 1px solid var(--chassis-line);
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+  will-change: transform;
+  pointer-events: none;
+}
+
+.theme-slot {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
-  background: var(--chassis-bg);
+  height: 100%;
+  color: var(--ink-muted);
+  transition: color 0.3s var(--ease), transform 0.45s var(--ease-spring);
+}
+
+/* Light mode: Sun active on left shuttle */
+.theme-slot--sun {
   color: var(--accent-on-dark);
-  border-right: 1px solid var(--line);
-  flex-shrink: 0;
+  transform: scale(1.06) rotate(0deg);
 }
 
-.theme-toggle-label {
-  white-space: nowrap;
+.theme-slot--moon {
+  color: var(--ink-muted);
+  transform: scale(0.88) rotate(-20deg);
 }
 
-.theme-switch-track {
-  position: relative;
-  width: 28px;
-  height: 14px;
-  padding: 2px;
-  background: var(--bg);
-  border: 1px solid var(--line-strong);
-  display: flex;
-  align-items: center;
+/* Dark mode: Moon active on right shuttle */
+[data-theme="dark"] .theme-slot--sun {
+  color: var(--ink-muted);
+  transform: scale(0.88) rotate(45deg);
 }
 
-.theme-switch-thumb {
-  display: block;
-  width: 8px;
-  height: 8px;
-  background: var(--ink-muted);
-  transition: transform 0.36s var(--ease-spring), background-color 0.22s var(--ease);
+[data-theme="dark"] .theme-slot--moon {
+  color: var(--accent-on-dark);
+  transform: scale(1.06) rotate(0deg);
 }
 
-[data-theme="dark"] .theme-switch-thumb {
-  transform: translateX(14px);
-  background: var(--accent-on-dark);
-}
-
-.theme-icon {
-  position: absolute;
-  transition: transform 0.42s var(--ease-spring), opacity 0.28s var(--ease);
-}
-
-/* Light mode shows Moon icon (click to switch to dark) */
-.icon-moon {
-  opacity: 1;
-  transform: rotate(0deg) scale(1);
-}
-
-.icon-sun {
-  opacity: 0;
-  transform: rotate(-75deg) scale(0.5);
-}
-
-/* Dark mode shows Sun icon (click to switch to light) */
-[data-theme="dark"] .icon-moon {
-  opacity: 0;
-  transform: rotate(75deg) scale(0.5);
-}
-
-[data-theme="dark"] .icon-sun {
-  opacity: 1;
-  transform: rotate(0deg) scale(1);
-}
-
-@media (max-width: 440px) {
-  .theme-switch-track {
-    display: none;
-  }
+.theme-toggle:active .theme-toggle-inner {
+  transform: scale(0.97);
 }
 
 /* Circular Ripple View Transition for Theme Switching */
@@ -696,22 +716,34 @@ main,
 
 .header-cta {
   display: none;
-  align-items: center;
-  justify-content: center;
+  padding: 1px;
   min-height: 44px;
-  padding: 0 18px;
-  background: var(--chassis-bg);
-  color: var(--chassis-ink);
-  border: 1px solid var(--chassis-line);
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
-  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  background: var(--chassis-line);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  transition: background-color 0.22s var(--ease);
 }
 
 .header-cta:hover {
+  background: var(--accent);
+}
+
+.header-cta-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  background: var(--chassis-bg);
+  color: var(--chassis-ink);
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  transition: background-color 0.22s var(--ease), color 0.22s var(--ease);
+}
+
+.header-cta:hover .header-cta-inner {
   background: var(--accent);
   color: var(--accent-ink);
 }
@@ -1080,7 +1112,7 @@ main,
   width: 56px;
   height: 56px;
   flex-shrink: 0;
-  background: #0b0d12;
+  background: var(--chassis-bg);
   border: 1px solid var(--chassis-line);
   display: grid;
   place-items: center;
@@ -1232,17 +1264,38 @@ main,
   color: rgba(244, 246, 249, 0.09);
 }
 
-.stage-watermark {
+/* Chamfered Top-Right Mecha Corner Index Plate (zero overlapping lines) */
+.stage-watermark,
+.module-watermark {
   position: absolute;
-  top: 12px;
-  right: 18px;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  height: 44px;
+  padding: 0 16px 2px 22px;
+  background: var(--chassis-surface);
   font-family: var(--font-display);
-  font-size: 4.5rem;
+  font-size: 1.45rem;
   font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: 0.04em;
-  color: rgba(244, 246, 249, 0.06);
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: rgba(244, 246, 249, 0.28);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 16px 100%, 0 calc(100% - 16px));
   user-select: none;
+}
+
+.stage-watermark::before,
+.module-watermark::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28px;
+  height: 2px;
+  background: var(--accent-on-dark);
 }
 
 .stage-lines {
@@ -1669,19 +1722,6 @@ main,
   color: rgba(244, 246, 249, 0.09);
 }
 
-.module-watermark {
-  position: absolute;
-  top: 12px;
-  right: 16px;
-  font-family: var(--font-display);
-  font-size: 3.75rem;
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: 0.04em;
-  color: rgba(244, 246, 249, 0.06);
-  user-select: none;
-}
-
 .module-lines {
   width: 100%;
   height: 100%;
@@ -1702,9 +1742,32 @@ main,
 }
 
 .flagship-emblem-center {
+  position: relative;
   display: grid;
   place-items: center;
-  padding-block: 8px;
+  padding-block: 12px;
+}
+
+/* Precision corner framing ticks around the centered flagship emblem */
+.flagship-emblem-center::before,
+.flagship-emblem-center::after {
+  content: "";
+  position: absolute;
+  width: 132px;
+  height: 12px;
+  pointer-events: none;
+  border-left: 1.5px solid var(--chassis-line);
+  border-right: 1.5px solid var(--chassis-line);
+}
+
+.flagship-emblem-center::before {
+  top: 2px;
+  border-top: 1.5px solid var(--chassis-line);
+}
+
+.flagship-emblem-center::after {
+  bottom: 2px;
+  border-bottom: 1.5px solid var(--chassis-line);
 }
 
 .flagship-media-foot {
@@ -1927,7 +1990,7 @@ main,
 }
 
 .project-emblem--dark {
-  background: #171b24;
+  background: var(--chassis-surface);
   border-color: var(--chassis-line);
 }
 
@@ -2037,7 +2100,7 @@ main,
   left: 14px;
   z-index: 2;
   padding: 3px 9px;
-  background: rgba(14, 16, 21, 0.9);
+  background: rgba(30, 34, 43, 0.92);
   color: var(--accent-on-dark);
   border: 1px solid var(--chassis-line);
   font-family: var(--font-mono);
@@ -2052,7 +2115,7 @@ main,
   bottom: 18px;
   z-index: 2;
   padding: 5px 11px;
-  background: rgba(14, 16, 21, 0.92);
+  background: rgba(30, 34, 43, 0.94);
   color: #f4f6f9;
   border: 1px solid var(--accent-on-dark);
   font-family: var(--font-mono);
@@ -2810,9 +2873,9 @@ main,
   }
 
   .dossier-grid.is-single .stage-watermark {
-    font-size: 6.5rem;
-    top: 14px;
-    right: 18px;
+    min-width: 82px;
+    height: 48px;
+    font-size: 1.65rem;
   }
 
   .dossier-grid.is-single .stage-portrait-wrap {

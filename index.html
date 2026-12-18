@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Exo+2:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
     rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="assets/logo-ayudha.svg" />
   <link rel="stylesheet" href="styles.css" />
@@ -32,20 +32,44 @@
   </div>
 
   <div class="mecha-backdrop" aria-hidden="true">
-    <svg class="mecha-frame-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMin slice" focusable="false">
-      <!-- Asymmetric diagonal armor seam lines inspired by industrial mecha hull plating -->
-      <path d="M0 118 H132 L184 170 H420" fill="none" stroke="currentColor" stroke-width="1" />
-      <path d="M1440 164 H1286 L1234 216 H1040" fill="none" stroke="currentColor" stroke-width="1" />
-      <path d="M0 540 H96 L142 586 V740 L188 786 H340" fill="none" stroke="currentColor" stroke-width="1" />
-      <path d="M1440 620 H1318 L1272 666 V820" fill="none" stroke="currentColor" stroke-width="1" />
-      <path d="M84 0 V86 L116 118" fill="none" stroke="currentColor" stroke-width="1" />
-      <path d="M1368 0 V120 L1324 164" fill="none" stroke="currentColor" stroke-width="1" />
-      <!-- Precision registration crosshairs -->
-      <g stroke="currentColor" stroke-width="1.2">
-        <path d="M44 170 h12 M50 164 v12" />
-        <path d="M1384 216 h12 M1390 210 v12" />
-        <path d="M44 740 h12 M50 734 v12" />
-        <path d="M1384 666 h12 M1390 660 v12" />
+    <!-- Layer 1: Closed edge-to-edge interlocking armor plates & their exact seam outlines -->
+    <svg class="mecha-layer mecha-layer-back" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMin slice" focusable="false">
+      <defs>
+        <pattern id="mecha-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="2" />
+        </pattern>
+      </defs>
+      <!-- Top-left interlocking armor slab (closed to top & left edges) -->
+      <polygon points="0,0 210,0 210,74 158,126 0,126" fill="var(--hull-plate)" stroke="currentColor" stroke-width="1.2" />
+      <!-- Top-right stepped wing plate (closed to top & right edges) -->
+      <polygon points="1204,0 1440,0 1440,210 1310,210 1246,146 1246,42" fill="var(--hull-plate)" stroke="currentColor" stroke-width="1.2" />
+      <!-- Mid-left chamfered fuselage bay (closed to left edge) -->
+      <polygon points="0,410 74,410 116,452 116,690 64,742 0,742" fill="var(--hull-plate)" stroke="currentColor" stroke-width="1.2" />
+      <!-- Lower-right interlocking chassis wing (closed cleanly to right & bottom edges) -->
+      <polygon points="1440,520 1362,520 1308,574 1308,790 1252,846 1252,900 1440,900" fill="var(--hull-plate)" stroke="currentColor" stroke-width="1.2" />
+
+      <!-- Disciplined rose-magenta micro latch accents seated strictly flush inside straight armor walls -->
+      <rect x="207" y="24" width="3" height="34" fill="var(--seam-accent)" />
+      <rect x="1246" y="76" width="3" height="38" fill="var(--seam-accent)" />
+      <rect x="113" y="540" width="3" height="38" fill="var(--seam-accent)" />
+      <rect x="1308" y="640" width="3" height="38" fill="var(--seam-accent)" />
+
+      <!-- Subtle architectural hatch accents on margins -->
+      <rect x="18" y="470" width="12" height="96" fill="url(#mecha-hatch)" opacity="0.45" />
+      <rect x="1410" y="250" width="12" height="110" fill="url(#mecha-hatch)" opacity="0.45" />
+    </svg>
+
+    <!-- Layer 2: Precision margin crosshairs & vertical calibration scales (faster parallax, zero broken lines) -->
+    <svg class="mecha-layer mecha-layer-front" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMin slice" focusable="false">
+      <g stroke="currentColor" stroke-width="1.25">
+        <path d="M36 178 h12 M42 172 v12" />
+        <path d="M1392 254 h12 M1398 248 v12" />
+        <path d="M36 786 h12 M42 780 v12" />
+        <path d="M1392 490 h12 M1398 484 v12" />
+        <!-- Left margin vertical scale ticks -->
+        <path d="M20 240 h10 M20 256 h6 M20 272 h6 M20 288 h10 M20 304 h6 M20 320 h6 M20 336 h10" opacity="0.7" />
+        <!-- Right margin vertical scale ticks -->
+        <path d="M1410 380 h10 M1414 396 h6 M1414 412 h6 M1410 428 h10 M1414 444 h6 M1414 460 h6 M1410 476 h10" opacity="0.7" />
       </g>
     </svg>
   </div>
@@ -76,21 +100,19 @@
       </a>
 
       <nav class="desktop-nav" aria-label="Navigasi utama">
-        <a href="#team"><span class="nav-idx">01</span>Tim</a>
-        <a href="#tools"><span class="nav-idx">02</span>Stack</a>
-        <a href="#projects"><span class="nav-idx">03</span>Proyek</a>
-        <a href="#achievements"><span class="nav-idx">04</span>Capaian</a>
-        <a href="#contact"><span class="nav-idx">05</span>Kontak</a>
+        <a href="#team"><span class="nav-idx">01</span><span>Tim</span></a>
+        <a href="#tools"><span class="nav-idx">02</span><span>Stack</span></a>
+        <a href="#projects"><span class="nav-idx">03</span><span>Proyek</span></a>
+        <a href="#achievements"><span class="nav-idx">04</span><span>Capaian</span></a>
+        <a href="#contact"><span class="nav-idx">05</span><span>Kontak</span></a>
       </nav>
 
       <div class="header-controls">
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Ganti mode tampilan gelap atau terang">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Aktifkan mode gelap" title="Ganti mode terang atau gelap">
           <span class="theme-toggle-inner">
-            <span class="theme-icon-wrap" aria-hidden="true">
-              <svg class="theme-icon icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-                <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z" />
-              </svg>
-              <svg class="theme-icon icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <span class="theme-shuttle" aria-hidden="true"></span>
+            <span class="theme-slot theme-slot--sun" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
                 <circle cx="12" cy="12" r="4" />
                 <line x1="12" y1="2.5" x2="12" y2="5" />
                 <line x1="12" y1="19" x2="12" y2="21.5" />
@@ -102,14 +124,15 @@
                 <line x1="7.1" y1="16.9" x2="5.3" y2="18.7" />
               </svg>
             </span>
-            <span class="theme-toggle-label">Mode Gelap</span>
-            <span class="theme-switch-track" aria-hidden="true">
-              <i class="theme-switch-thumb"></i>
+            <span class="theme-slot theme-slot--moon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z" />
+              </svg>
             </span>
           </span>
         </button>
         <a class="header-cta" href="https://wa.me/6285777994035" target="_blank" rel="noreferrer">
-          Hubungi
+          <span class="header-cta-inner">Hubungi</span>
         </a>
       </div>
     </div>
@@ -255,9 +278,9 @@
           <div class="dossier-stage">
             <div class="stage-bg-decor" aria-hidden="true">
               <span class="stage-watermark">01</span>
-              <svg class="stage-lines" viewBox="0 0 480 220" preserveAspectRatio="none" focusable="false">
-                <path d="M0 36 H140 L172 68 H480" fill="none" stroke="currentColor" stroke-width="1" />
-                <path d="M0 184 H260 L292 152 H480" fill="none" stroke="currentColor" stroke-width="1" />
+              <svg class="stage-lines" viewBox="0 0 480 240" preserveAspectRatio="none" focusable="false">
+                <polygon points="0,240 0,214 14,200 186,200 202,216 202,240" fill="rgba(244, 246, 249, 0.035)" />
+                <polygon points="444,240 480,204 480,214 454,240" fill="var(--accent-on-dark)" opacity="0.6" />
               </svg>
             </div>
 
@@ -342,9 +365,9 @@
           <div class="dossier-stage">
             <div class="stage-bg-decor" aria-hidden="true">
               <span class="stage-watermark">02</span>
-              <svg class="stage-lines" viewBox="0 0 480 220" preserveAspectRatio="none" focusable="false">
-                <path d="M0 36 H140 L172 68 H480" fill="none" stroke="currentColor" stroke-width="1" />
-                <path d="M0 184 H260 L292 152 H480" fill="none" stroke="currentColor" stroke-width="1" />
+              <svg class="stage-lines" viewBox="0 0 480 240" preserveAspectRatio="none" focusable="false">
+                <polygon points="0,240 0,214 14,200 186,200 202,216 202,240" fill="rgba(244, 246, 249, 0.035)" />
+                <polygon points="444,240 480,204 480,214 454,240" fill="var(--accent-on-dark)" opacity="0.6" />
               </svg>
             </div>
 
@@ -516,8 +539,7 @@
           <div class="module-bg-decor" aria-hidden="true">
             <span class="module-watermark">01</span>
             <svg class="module-lines" viewBox="0 0 320 260" preserveAspectRatio="none" focusable="false">
-              <path d="M0 44 H92 L120 72 H320" fill="none" stroke="currentColor" stroke-width="1" />
-              <path d="M0 212 H188 L216 184 H320" fill="none" stroke="currentColor" stroke-width="1" />
+              <path d="M0 104 H12 M308 104 H320 M0 156 H12 M308 156 H320" stroke="currentColor" stroke-width="1.2" opacity="0.65" />
             </svg>
           </div>
           <div class="flagship-media-top">
@@ -556,7 +578,7 @@
             <div class="module-bg-decor" aria-hidden="true">
               <span class="module-watermark">02</span>
               <svg class="module-lines" viewBox="0 0 460 150" preserveAspectRatio="none" focusable="false">
-                <path d="M0 118 H268 L296 90 H460" fill="none" stroke="currentColor" stroke-width="1" />
+                <path d="M340 150 L384 106 H460" fill="none" stroke="currentColor" stroke-width="1" />
               </svg>
             </div>
             <div class="project-plate-top">
@@ -588,7 +610,7 @@
             <div class="module-bg-decor" aria-hidden="true">
               <span class="module-watermark">03</span>
               <svg class="module-lines" viewBox="0 0 460 150" preserveAspectRatio="none" focusable="false">
-                <path d="M0 118 H268 L296 90 H460" fill="none" stroke="currentColor" stroke-width="1" />
+                <path d="M340 150 L384 106 H460" fill="none" stroke="currentColor" stroke-width="1" />
               </svg>
             </div>
             <div class="project-plate-top">
