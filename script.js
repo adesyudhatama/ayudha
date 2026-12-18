@@ -319,12 +319,15 @@ let ticking = false;
 const updateHeader = () => {
   const currentY = window.scrollY;
   const delta = currentY - lastScrollY;
-  const headerHasFocus = siteHeader?.contains(document.activeElement);
+  const activeEl = document.activeElement;
+  const headerHasKeyboardFocus = Boolean(
+    activeEl && siteHeader?.contains(activeEl) && activeEl.matches(":focus-visible")
+  );
 
-  if (Math.abs(delta) >= 8 && siteHeader) {
-    if (delta > 0 && currentY > 120 && !headerHasFocus) {
+  if (Math.abs(delta) >= 6 && siteHeader) {
+    if (delta > 0 && currentY > 120 && !headerHasKeyboardFocus) {
       siteHeader.classList.add("is-minimized");
-    } else {
+    } else if (delta < 0) {
       siteHeader.classList.remove("is-minimized");
     }
     lastScrollY = currentY;
@@ -351,11 +354,16 @@ const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
 };
 
-scrollTopBtn?.addEventListener("click", scrollToTop);
+scrollTopBtn?.addEventListener("click", (event) => {
+  scrollToTop();
+  if (event.detail > 0) scrollTopBtn.blur();
+});
 
-document.querySelector(".brand")?.addEventListener("click", (event) => {
+const brandLink = document.querySelector(".brand");
+brandLink?.addEventListener("click", (event) => {
   event.preventDefault();
   scrollToTop();
+  if (event.detail > 0) brandLink.blur();
 });
 
 window.addEventListener(
