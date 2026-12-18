@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="206.262" y1="245.654" x2="873.738" y2="834.346" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffa6c9"/>
+      <stop offset="0.45" stop-color="#ff3d8b"/>
+      <stop offset="1" stop-color="#c81863"/>
+    </linearGradient>
+  </defs>
+  <title>04_Pink_Gradient_Transparent</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path id="AB4_PathA1_LeftUnder" d="M373.131 794.953 C302.727 794.953 245.654 737.88 245.654 667.477 C245.654 597.073 302.727 540 373.131 540 L446.169 540" fill="none" stroke="url(#linear-gradient-1)" stroke-width="78.785" stroke-linejoin="round"/>
+    <circle id="AB4_TopRightCap" cx="834.346" cy="285.047" r="39.392" fill="url(#linear-gradient-1)"/>
+    <path id="AB4_PathA2_RightUnder" d="M555.047 540 L706.869 540 C777.273 540 834.346 482.927 834.346 412.523 L834.346 285.047" fill="none" stroke="url(#linear-gradient-1)" stroke-width="78.785" stroke-linejoin="round"/>
+    <circle id="AB4_LeftHookCap" cx="245.654" cy="412.523" r="39.392" fill="url(#linear-gradient-1)"/>
+    <path id="AB4_PathB_Over" d="M245.654 412.523 C245.654 342.12 302.727 285.047 373.131 285.047 C443.534 285.047 500.608 342.12 500.608 412.523 L500.608 667.477 C500.608 737.88 443.534 794.953 373.131 794.953 L371.131 794.953" fill="none" stroke="url(#linear-gradient-1)" stroke-width="78.785" stroke-linejoin="round"/>
+    <line id="AB4_PathC_Diag" x1="706.869" y1="667.477" x2="834.346" y2="794.953" fill="none" stroke="url(#linear-gradient-1)" stroke-width="78.785" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
