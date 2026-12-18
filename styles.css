@@ -575,13 +575,20 @@ main,
   letter-spacing: -0.01em;
 }
 
-.section-meta-code {
+.section-meta-code,
+.section-meta-link {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--ink-muted);
-  padding: 6px 10px;
+  padding: 6px 12px;
   border: 1px solid var(--line);
   background: var(--surface);
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.section-meta-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .btn {
@@ -1742,90 +1749,376 @@ main,
   flex: 1;
 }
 
-/* ── 05 / ACHIEVEMENTS: SCOREBOARD ROWS ───────────────────────────────────── */
-.achievement-stack {
-  display: grid;
-  gap: 16px;
-}
-
-.achievement-row {
+/* ── 05 / ACHIEVEMENTS: OFFICIAL CERTIFICATE ARCHIVE ──────────────────────── */
+.award-featured {
   position: relative;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 20px;
-  align-items: center;
-  padding: 22px 20px;
   background: var(--surface);
   border: 1px solid var(--line);
+  margin-bottom: 22px;
+  transition: border-color 0.22s var(--ease);
 }
 
-.achievement-row::before {
+.award-featured::before {
   content: "";
   position: absolute;
-  top: -1px;
-  right: 24px;
-  width: 64px;
-  height: 4px;
-  background: var(--line-strong);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 4px 100%);
+  top: 8px;
+  left: 8px;
+  width: 10px;
+  height: 10px;
+  border-top: 1.5px solid var(--accent-on-dark);
+  border-left: 1.5px solid var(--accent-on-dark);
+  z-index: 3;
   pointer-events: none;
 }
 
-.score-block {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 18px;
+.award-featured::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(315deg, var(--bg) 50%, var(--line-strong) 50%, var(--line-strong) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+  z-index: 3;
+  pointer-events: none;
+}
+
+.award-featured:hover {
+  border-color: var(--accent);
+}
+
+.award-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 18px;
   background: var(--chassis-bg);
-  color: var(--chassis-ink);
+  border: none;
+  border-bottom: 2px solid var(--accent-on-dark);
+  text-align: left;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.award-frame img {
+  width: 100%;
+  aspect-ratio: 1.42 / 1;
+  object-fit: contain;
+  background: #ffffff;
   border: 1px solid var(--chassis-line);
+  transition: transform 0.45s var(--ease-spring);
 }
 
-.score-block--peak {
-  border-color: var(--accent-on-dark);
+.award-frame:hover img {
+  transform: scale(1.025);
 }
 
-.score-year {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--chassis-muted);
-}
-
-.score-value {
-  font-family: var(--font-display);
-  font-size: 2.4rem;
-  font-weight: 700;
-  line-height: 1;
+.award-frame-tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  padding: 3px 9px;
+  background: rgba(14, 16, 21, 0.9);
   color: var(--accent-on-dark);
-}
-
-.score-grade {
+  border: 1px solid var(--chassis-line);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  color: var(--chassis-ink);
+  letter-spacing: 0.05em;
 }
 
-.achievement-cat {
+.award-zoom-cue {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2;
+  padding: 5px 11px;
+  background: rgba(14, 16, 21, 0.92);
+  color: #f4f6f9;
+  border: 1px solid var(--accent-on-dark);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.award-frame:hover .award-zoom-cue {
+  background: var(--accent-on-dark);
+  color: #0e1015;
+}
+
+.award-featured-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px 22px 26px;
+}
+
+.award-score-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.award-metric {
+  padding: 10px 12px;
+  background: var(--surface-recessed);
+  border: 1px solid var(--line);
+}
+
+.award-metric span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+
+.award-metric strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.award-issuer {
   display: block;
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--accent);
-  margin-bottom: 4px;
+  letter-spacing: 0.04em;
 }
 
-.achievement-info h3 {
+.award-featured-body h3 {
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: clamp(1.4rem, 2.5vw, 1.85rem);
   font-weight: 700;
-  margin-bottom: 6px;
+  line-height: 1.15;
 }
 
-.achievement-info p {
+.award-featured-body p {
   font-size: 0.94rem;
   color: var(--ink-muted);
+}
+
+.award-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* Supporting 3-Card Certificate Grid */
+.award-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.award-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: border-color 0.22s var(--ease);
+}
+
+.award-card::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(315deg, var(--bg) 50%, var(--line-strong) 50%, var(--line-strong) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+  z-index: 3;
+  pointer-events: none;
+}
+
+.award-card:hover {
+  border-color: var(--accent);
+}
+
+.award-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  flex: 1;
+}
+
+.award-card-body h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.22;
+}
+
+.award-card-body p {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  flex: 1;
+}
+
+.award-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 14px;
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.award-action-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  background: var(--chassis-bg);
+  color: var(--chassis-ink);
+  border: 1px solid var(--chassis-line);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.award-action-btn:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.award-dl-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink);
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.award-dl-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Lightbox Inspection Modal */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 10, 14, 0.84);
+}
+
+.lightbox-panel {
+  position: relative;
+  z-index: 1;
+  width: min(980px, 100%);
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--chassis-bg);
+  color: var(--chassis-ink);
+  border: 1px solid var(--chassis-line);
+}
+
+.lightbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--chassis-line);
+}
+
+.lightbox-code {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent-on-dark);
+}
+
+.lightbox-head h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.lightbox-close,
+.lightbox-nav-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--chassis-surface);
+  color: var(--chassis-ink);
+  border: 1px solid var(--chassis-line);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.lightbox-close:hover,
+.lightbox-nav-btn:hover {
+  border-color: var(--accent-on-dark);
+  color: var(--accent-on-dark);
+}
+
+.lightbox-stage {
+  padding: 18px;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  background: #090b0f;
+  flex: 1;
+}
+
+.lightbox-stage img {
+  max-height: 68dvh;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  border: 1px solid var(--chassis-line);
+}
+
+.lightbox-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--chassis-line);
+}
+
+.lightbox-nav {
+  display: flex;
+  gap: 8px;
 }
 
 /* ── 06 / CONTACT: COMMAND MODULE ─────────────────────────────────────────── */
@@ -2147,17 +2440,8 @@ main,
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .achievement-row {
-    grid-template-columns: 160px 1fr;
-  }
-
-  .score-block {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .achievement-cta {
-    grid-column: 1 / -1;
+  .award-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .header-cta {
@@ -2224,13 +2508,24 @@ main,
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .achievement-row {
-    grid-template-columns: 150px 1fr auto;
-    padding: 26px 28px;
+  .award-featured {
+    grid-template-columns: 1.15fr 1fr;
   }
 
-  .achievement-cta {
-    grid-column: auto;
+  .award-frame--featured {
+    border-bottom: none;
+    border-right: 2px solid var(--accent-on-dark);
+    padding: 24px;
+    display: flex;
+    align-items: center;
+  }
+
+  .award-featured-body {
+    padding: 30px 32px;
+  }
+
+  .award-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .contact-chassis {

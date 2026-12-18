@@ -445,3 +445,96 @@ if (!prefersReducedMotion) {
     });
   }
 }
+
+/* ── Certificate Inspection Lightbox ─────────────────────────────────────── */
+const awardCatalog = [
+  {
+    code: "AWD-01 // NASIONAL",
+    title: "Piagam Penghargaan Menteri Hukum RI (Peringkat III Nasional)",
+    src: "assets/penghargaan/jdih-3-nasional.jpg",
+    download: "Piagam-Menteri-Hukum-RI-JDIH-OKI.jpg"
+  },
+  {
+    code: "AWD-02 // BPHN",
+    title: "Piagam Penghargaan BPHN Kementerian Hukum RI (Peringkat I Sumsel)",
+    src: "assets/penghargaan/bphn.jpg",
+    download: "Piagam-BPHN-JDIH-OKI.jpg"
+  },
+  {
+    code: "AWD-03 // KANWIL",
+    title: "Sertifikat Penghargaan Kanwil Kemenkum Sumsel (Terbaik Ke-I Sumsel)",
+    src: "assets/penghargaan/kemenkum.jpg",
+    download: "Sertifikat-Kanwil-Kemenkum-Sumsel-JDIH-OKI.jpg"
+  },
+  {
+    code: "AWD-04 // KAB. OKI",
+    title: "Piagam Penghargaan Bupati Ogan Komering Ilir (Predikat Istimewa AA)",
+    src: "assets/penghargaan/bupati-oki.jpg",
+    download: "Piagam-Bupati-OKI-JDIH.jpg"
+  }
+];
+
+const lightbox = document.getElementById("award-lightbox");
+const lightboxCode = document.getElementById("lightbox-code");
+const lightboxTitle = document.getElementById("lightbox-title");
+const lightboxImg = document.getElementById("lightbox-img");
+const lightboxDownload = document.getElementById("lightbox-download");
+const lightboxPrev = document.getElementById("lightbox-prev");
+const lightboxNext = document.getElementById("lightbox-next");
+const lightboxCloseBtn = lightbox?.querySelector(".lightbox-close");
+
+let currentAwardIdx = 0;
+let lastTriggerEl = null;
+
+const renderAward = (index) => {
+  const safeIdx = (index + awardCatalog.length) % awardCatalog.length;
+  currentAwardIdx = safeIdx;
+  const item = awardCatalog[safeIdx];
+  if (lightboxCode) lightboxCode.textContent = item.code;
+  if (lightboxTitle) lightboxTitle.textContent = item.title;
+  if (lightboxImg) {
+    lightboxImg.src = item.src;
+    lightboxImg.alt = item.title;
+  }
+  if (lightboxDownload) {
+    lightboxDownload.href = item.src;
+    lightboxDownload.setAttribute("download", item.download);
+  }
+};
+
+const openLightbox = (index, trigger) => {
+  if (!lightbox) return;
+  lastTriggerEl = trigger || null;
+  renderAward(index);
+  lightbox.hidden = false;
+  document.body.style.overflow = "hidden";
+  lightboxCloseBtn?.focus();
+};
+
+const closeLightbox = () => {
+  if (!lightbox || lightbox.hidden) return;
+  lightbox.hidden = true;
+  document.body.style.overflow = "";
+  lastTriggerEl?.focus();
+};
+
+document.querySelectorAll("[data-lightbox-index]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const idx = Number(btn.getAttribute("data-lightbox-index")) || 0;
+    openLightbox(idx, btn);
+  });
+});
+
+document.querySelectorAll("[data-lightbox-close]").forEach((el) => {
+  el.addEventListener("click", closeLightbox);
+});
+
+lightboxPrev?.addEventListener("click", () => renderAward(currentAwardIdx - 1));
+lightboxNext?.addEventListener("click", () => renderAward(currentAwardIdx + 1));
+
+window.addEventListener("keydown", (event) => {
+  if (!lightbox || lightbox.hidden) return;
+  if (event.key === "Escape") closeLightbox();
+  if (event.key === "ArrowLeft") renderAward(currentAwardIdx - 1);
+  if (event.key === "ArrowRight") renderAward(currentAwardIdx + 1);
+});
