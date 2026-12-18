@@ -53,12 +53,25 @@
   <header class="site-header" id="top">
     <div class="header-inner">
       <a class="brand" href="#top" aria-label="AYUDHA Developer Profile Beranda">
-        <span class="brand-plate">
-          <img src="assets/logo-ayudha.svg" alt="Logo AYUDHA" width="32" height="32" />
-        </span>
-        <span class="brand-text">
-          <strong>AYUDHA</strong>
-          <small>DEV.PROFILE // OKI</small>
+        <span class="brand-card">
+          <span class="brand-card-inner">
+            <svg class="brand-trace-svg" viewBox="0 0 240 84" preserveAspectRatio="none" focusable="false" aria-hidden="true">
+              <path d="M74 14 H188 L202 28 H240" fill="none" stroke="currentColor" stroke-width="1" />
+              <path d="M188 84 L208 64 H240" fill="none" stroke="var(--accent-on-dark)" stroke-width="1.2" opacity="0.7" />
+            </svg>
+            <span class="brand-plate">
+              <span class="brand-plate-inner">
+                <img src="assets/logo-ayudha.svg" alt="Logo AYUDHA" width="42" height="42" />
+              </span>
+            </span>
+            <span class="brand-text">
+              <strong>AYUDHA</strong>
+              <span class="brand-sub-row">
+                <small>DEV.PROFILE</small>
+                <i class="brand-hatch" aria-hidden="true"></i>
+              </span>
+            </span>
+          </span>
         </span>
       </a>
 
@@ -152,25 +165,25 @@
             <span class="hatch-strip"></span>
           </div>
 
-          <div class="chassis-emblem" aria-hidden="true">
-            <div class="chassis-scale-rail">
+          <div class="chassis-emblem">
+            <div class="chassis-scale-rail" aria-hidden="true">
               <span>01</span>
               <i class="scale-ticks"></i>
               <span>05</span>
             </div>
-            <div class="chassis-reticle-wrap">
-              <svg viewBox="0 0 120 120" width="102" height="102" focusable="false">
-                <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4" opacity="0.45" />
-                <circle cx="60" cy="60" r="42" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="16 6" opacity="0.85" />
-                <polygon points="60,26 89,43 89,77 60,94 31,77 31,43" fill="none" stroke="var(--accent-on-dark)" stroke-width="1.25" opacity="0.85" />
-                <line x1="60" y1="2" x2="60" y2="16" stroke="currentColor" stroke-width="1.5" />
-                <line x1="60" y1="104" x2="60" y2="118" stroke="currentColor" stroke-width="1.5" />
-                <line x1="2" y1="60" x2="16" y2="60" stroke="currentColor" stroke-width="1.5" />
-                <line x1="104" y1="60" x2="118" y2="60" stroke="currentColor" stroke-width="1.5" />
+            <button type="button" class="chassis-reticle-wrap" id="gyro-core" aria-label="Putar dial kalibrasi logo AYUDHA">
+              <svg class="reticle-svg" viewBox="0 0 160 160" width="154" height="154" focusable="false" aria-hidden="true">
+                <!-- Single crisp architectural dial ring -->
+                <g class="reticle-outer">
+                  <circle cx="80" cy="80" r="74" fill="none" stroke="currentColor" stroke-width="1" opacity="0.32" />
+                  <circle cx="80" cy="80" r="66" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="1.5 6.5" opacity="0.55" />
+                  <path d="M80 2 V12 M80 148 V158 M2 80 H12 M148 80 H158" stroke="var(--accent-on-dark)" stroke-width="1.6" />
+                </g>
               </svg>
-              <img src="assets/logo-ayudha.svg" alt="" class="chassis-logo-core" width="34" height="34" />
-            </div>
-            <div class="chassis-trace-rail">
+              <span class="core-disc" aria-hidden="true"></span>
+              <img src="assets/logo-ayudha.svg" alt="" class="chassis-logo-core" width="72" height="72" />
+            </button>
+            <div class="chassis-trace-rail" aria-hidden="true">
               <svg viewBox="0 0 36 104" width="36" height="104" focusable="false">
                 <path d="M18 0 V26 L6 38 V76 L18 88 V104" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.65" />
                 <rect x="3" y="48" width="6" height="16" fill="var(--accent-on-dark)" />
@@ -830,9 +843,21 @@
         <img src="assets/logo-ayudha.svg" alt="" width="24" height="24" />
         <span>AYUDHA // Developer Profile</span>
       </div>
-      <a class="footer-top-link" href="#top">Kembali ke atas</a>
+      <span class="footer-copy">&copy; 2026 AYUDHA</span>
     </div>
   </footer>
+
+  <!-- Floating Mecha Back-to-Top Module -->
+  <button type="button" class="scroll-top-fab" id="scroll-top-btn" aria-label="Kembali ke atas halaman">
+    <span class="scroll-top-inner">
+      <span class="scroll-top-gauge" aria-hidden="true"><i></i></span>
+      <svg class="scroll-top-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" focusable="false" aria-hidden="true">
+        <polyline points="6,13 12,7 18,13" />
+        <polyline points="8,18 12,14 16,18" opacity="0.55" />
+      </svg>
+      <span class="scroll-top-tag" aria-hidden="true">TOP</span>
+    </span>
+  </button>
 
   <nav class="mobile-dock" aria-label="Navigasi mobile">
     <a href="#team" class="dock-item">

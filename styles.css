@@ -291,60 +291,237 @@ main,
 }
 
 .site-header.nav-hidden {
-  transform: translateY(-100%);
+  transform: translateY(calc(-100% - 26px));
 }
 
 .header-inner {
   width: min(var(--container), calc(100% - 32px));
   margin-inline: auto;
-  min-height: 68px;
+  min-height: 58px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
 }
 
 .brand {
+  position: relative;
   display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
+  align-self: flex-start;
+  margin-top: 8px;
+  margin-bottom: -18px;
+  z-index: 5;
+  filter: drop-shadow(0 8px 18px rgba(14, 16, 21, 0.24));
+  transition: transform 0.26s var(--ease-spring), filter 0.26s var(--ease);
 }
 
+.brand:hover {
+  transform: translateY(2px);
+}
+
+/* Continuous 1px bevel overhanging mecha crest card */
+.brand-card {
+  display: inline-flex;
+  padding: 1px;
+  background: var(--chassis-line);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+  transition: background-color 0.22s var(--ease);
+}
+
+.brand:hover .brand-card {
+  background: var(--accent-on-dark);
+}
+
+.brand-card-inner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 16px 10px 10px;
+  background: var(--chassis-bg);
+  color: var(--chassis-ink);
+  overflow: hidden;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 13px),
+    calc(100% - 13px) 100%,
+    9px 100%,
+    0 calc(100% - 9px)
+  );
+}
+
+/* Top accent latch bar */
+.brand-card-inner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-on-dark) 0%, var(--accent-on-dark) 58%, transparent 58%);
+  z-index: 2;
+}
+
+/* Bottom architectural highlight tick */
+.brand-card-inner::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 18px;
+  width: 34px;
+  height: 2px;
+  background: var(--accent-on-dark);
+  z-index: 2;
+}
+
+.brand-trace-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: rgba(244, 246, 249, 0.14);
+  pointer-events: none;
+}
+
+/* Continuous 1px chamfered logo socket */
 .brand-plate {
+  position: relative;
+  z-index: 1;
   width: 44px;
   height: 44px;
+  padding: 1px;
+  background: var(--chassis-line);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  flex-shrink: 0;
+  transition: background-color 0.22s var(--ease);
+}
+
+.brand:hover .brand-plate {
+  background: var(--accent-on-dark);
+}
+
+.brand-plate-inner {
+  width: 100%;
+  height: 100%;
   display: grid;
   place-items: center;
-  background: #0e1015;
-  border: 1px solid #343b4a;
+  background: var(--chassis-surface);
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
-  flex-shrink: 0;
 }
 
 .brand-plate img {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
 }
 
 .brand-text {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  line-height: 1.1;
+  line-height: 1.08;
 }
 
 .brand-text strong {
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1.08rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
+  color: var(--chassis-ink);
+}
+
+.brand-sub-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
 }
 
 .brand-text small {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--ink-muted);
-  letter-spacing: 0.06em;
+  font-size: 0.62rem;
+  color: var(--chassis-muted);
+  letter-spacing: 0.07em;
+}
+
+.brand-hatch {
+  display: inline-block;
+  width: 22px;
+  height: 6px;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--chassis-line) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+@media (min-width: 640px) {
+  .header-inner {
+    min-height: 68px;
+    gap: 16px;
+  }
+
+  .brand {
+    margin-top: 6px;
+    margin-bottom: -20px;
+  }
+
+  .brand-card-inner {
+    gap: 14px;
+    padding: 12px 24px 14px 14px;
+  }
+
+  .brand-plate {
+    width: 56px;
+    height: 56px;
+  }
+
+  .brand-plate img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .brand-text strong {
+    font-size: 1.34rem;
+  }
+
+  .brand-text small {
+    font-size: 0.68rem;
+  }
+
+  .brand-hatch {
+    width: 28px;
+    height: 7px;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-hatch {
+    display: none;
+  }
+
+  .brand-card-inner {
+    gap: 9px;
+    padding: 8px 12px 9px 9px;
+  }
+
+  .brand-plate {
+    width: 40px;
+    height: 40px;
+  }
+
+  .brand-plate img {
+    width: 27px;
+    height: 27px;
+  }
 }
 
 .desktop-nav {
@@ -636,7 +813,7 @@ main,
 
 /* ── 01 / HERO: ASYMMETRIC SPLIT MECHA CHASSIS ────────────────────────────── */
 .hero {
-  padding-top: 28px;
+  padding-top: 42px;
   padding-bottom: 48px;
 }
 
@@ -826,6 +1003,43 @@ main,
   position: relative;
   display: grid;
   place-items: center;
+  width: 158px;
+  height: 158px;
+  margin-inline: auto;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.reticle-svg {
+  overflow: visible;
+}
+
+.reticle-outer {
+  transform-box: view-box;
+  transform-origin: 80px 80px;
+  will-change: transform;
+}
+
+.core-disc {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--chassis-surface);
+  border: 1px solid var(--chassis-line);
+  transition: border-color 0.25s var(--ease), transform 0.32s var(--ease-spring);
+  pointer-events: none;
+}
+
+.chassis-reticle-wrap:hover .core-disc {
+  border-color: var(--accent-on-dark);
+}
+
+.chassis-reticle-wrap:active .core-disc {
+  transform: scale(0.95);
 }
 
 .chassis-trace-rail {
@@ -835,8 +1049,10 @@ main,
 
 .chassis-logo-core {
   position: absolute;
-  width: 34px;
-  height: 34px;
+  width: 72px;
+  height: 72px;
+  pointer-events: none;
+  will-change: transform;
 }
 
 .unit-cards {
@@ -947,7 +1163,7 @@ main,
 }
 
 .dossier-grid.is-single {
-  grid-template-columns: minmax(0, 780px);
+  grid-template-columns: 1fr;
 }
 
 .dossier-plate {
@@ -987,7 +1203,7 @@ main,
 }
 
 .dossier-plate[hidden] {
-  display: none;
+  display: none !important;
 }
 
 .dossier-plate.is-highlighted {
@@ -2255,20 +2471,100 @@ main,
   color: var(--ink-muted);
 }
 
-.footer-top-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 12px;
+.footer-copy {
   font-family: var(--font-mono);
-  font-size: 0.82rem;
-  color: var(--ink);
-  border: 1px solid var(--line-strong);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
 }
 
-.footer-top-link:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+/* ── Floating Mecha Back-to-Top Button ────────────────────────────────────── */
+.scroll-top-fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  z-index: 150;
+  width: 52px;
+  height: 58px;
+  padding: 1px;
+  border: none;
+  background: var(--chassis-line);
+  clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 18px, 0) scale(0.92);
+  transition: opacity 0.28s var(--ease), transform 0.36s var(--ease-spring), visibility 0.28s var(--ease), background-color 0.2s var(--ease);
+}
+
+.scroll-top-fab.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.scroll-top-fab:hover {
+  background: var(--accent-on-dark);
+}
+
+.scroll-top-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: var(--chassis-bg);
+  color: var(--chassis-ink);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  transition: background-color 0.2s var(--ease);
+}
+
+.scroll-top-fab:hover .scroll-top-inner {
+  background: var(--chassis-surface);
+}
+
+.scroll-top-gauge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: rgba(244, 246, 249, 0.12);
+}
+
+.scroll-top-gauge i {
+  display: block;
+  width: 100%;
+  height: var(--scroll-pct, 0%);
+  background: var(--accent-on-dark);
+}
+
+.scroll-top-icon {
+  color: var(--accent-on-dark);
+  transition: transform 0.25s var(--ease-spring);
+}
+
+.scroll-top-fab:hover .scroll-top-icon {
+  transform: translateY(-2px);
+}
+
+.scroll-top-tag {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--chassis-muted);
+  line-height: 1;
+}
+
+@media (min-width: 960px) {
+  .scroll-top-fab {
+    right: 28px;
+    bottom: 28px;
+  }
 }
 
 /* ── Mobile Bottom Dock ───────────────────────────────────────────────────── */
@@ -2480,6 +2776,73 @@ main,
   .dossier-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 24px;
+  }
+
+  .dossier-grid.is-single {
+    grid-template-columns: 1fr;
+  }
+
+  /* Full-Width Horizontal Mecha Pilot Spotlight when viewing 1 person */
+  .dossier-grid.is-single .dossier-plate:not([hidden]) {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    min-height: 490px;
+  }
+
+  .dossier-grid.is-single .dossier-stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: end;
+    gap: 16px;
+    padding: 30px 28px 0;
+    border-bottom: none;
+    border-right: 2px solid var(--accent-on-dark);
+  }
+
+  .dossier-grid.is-single .stage-identity {
+    order: -1;
+    padding: 0;
+    align-self: start;
+  }
+
+  .dossier-grid.is-single .stage-identity h3 {
+    font-size: 1.75rem;
+  }
+
+  .dossier-grid.is-single .stage-watermark {
+    font-size: 6.5rem;
+    top: 14px;
+    right: 18px;
+  }
+
+  .dossier-grid.is-single .stage-portrait-wrap {
+    width: 300px;
+    height: 330px;
+    margin-inline: auto;
+  }
+
+  .dossier-grid.is-single .stage-portrait--ades {
+    scale: 1.14;
+    translate: -2px 34px;
+  }
+
+  .dossier-grid.is-single .dossier-body {
+    padding: 34px 38px 36px;
+    gap: 24px;
+    justify-content: space-between;
+  }
+
+  .dossier-grid.is-single .dossier-bio {
+    font-size: 1.06rem;
+    max-width: 58ch;
+  }
+
+  .dossier-grid.is-single .skill-panel {
+    padding: 20px 22px;
+  }
+
+  .dossier-grid.is-single .skill-meter {
+    height: 11px;
   }
 
   .dossier-plate {

@@ -229,8 +229,32 @@ const updateHeader = () => {
     }
     lastScrollY = currentY;
   }
+
+  /* Update Floating Mecha Scroll-to-Top visibility & progress gauge */
+  if (scrollTopBtn) {
+    scrollTopBtn.classList.toggle("is-visible", currentY > 360);
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, Math.max(0, (currentY / maxScroll) * 100));
+    scrollTopBtn.style.setProperty("--scroll-pct", `${pct.toFixed(1)}%`);
+  }
+
   ticking = false;
 };
+
+/* ── Floating Back-to-Top & Brand Home Smooth Scroll ─────────────────────── */
+const scrollTopBtn = document.getElementById("scroll-top-btn");
+const scrollToTop = () => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  siteHeader?.classList.remove("nav-hidden");
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+};
+
+scrollTopBtn?.addEventListener("click", scrollToTop);
+
+document.querySelector(".brand")?.addEventListener("click", (event) => {
+  event.preventDefault();
+  scrollToTop();
+});
 
 window.addEventListener(
   "scroll",
@@ -300,28 +324,92 @@ if (!prefersReducedMotion) {
     }
   };
 
-  /* 1. Scroll-Driven Inertial Gyroscope (Hero Reticle + Backdrop Seams) */
-  const reticleSvg = document.querySelector(".chassis-reticle-wrap svg");
+  /* 1. Precision Dial Ring & Tactile Logo Core Physics */
+  const gyroCore = document.getElementById("gyro-core");
+  const outerRing = gyroCore?.querySelector(".reticle-outer");
+  const coreLogo = gyroCore?.querySelector(".chassis-logo-core");
+  const heroChassis = document.querySelector(".hero-chassis");
   const backdropSvg = document.querySelector(".mecha-frame-svg");
 
-  const scrollSpring = createSpring(0.085, 0.78, (y) => {
-    if (reticleSvg) {
-      const angle = (y * 0.14) % 360;
-      reticleSvg.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+  let dialDetent = 0;
+  let coreDx = 0;
+  let coreDy = 0;
+  let coreScale = 1;
+
+  const renderCoreLogo = () => {
+    if (!coreLogo) return;
+    coreLogo.style.transform = `translate3d(${coreDx.toFixed(2)}px, ${coreDy.toFixed(2)}px, 0) scale(${coreScale.toFixed(4)})`;
+  };
+
+  const dialSpring = createSpring(0.08, 0.78, (deg) => {
+    if (outerRing) {
+      outerRing.style.transform = `rotate(${deg.toFixed(2)}deg)`;
     }
+  });
+
+  const coreXSpring = createSpring(0.14, 0.74, (v) => {
+    coreDx = v;
+    renderCoreLogo();
+  });
+
+  const coreYSpring = createSpring(0.14, 0.74, (v) => {
+    coreDy = v;
+    renderCoreLogo();
+  });
+
+  const coreScaleSpring = createSpring(0.14, 0.72, (v) => {
+    coreScale = 1 + v;
+    renderCoreLogo();
+  });
+
+  const backdropSpring = createSpring(0.085, 0.78, (y) => {
     if (backdropSvg) {
       const shift = Math.min(Math.max(-y * 0.06, -90), 90);
       backdropSvg.style.transform = `translate3d(0, ${shift.toFixed(2)}px, 0)`;
     }
   });
 
+  const syncDial = () => {
+    dialSpring.setTarget(window.scrollY * 0.14 + dialDetent);
+  };
+
   window.addEventListener(
     "scroll",
     () => {
-      scrollSpring.setTarget(window.scrollY);
+      backdropSpring.setTarget(window.scrollY);
+      syncDial();
     },
     { passive: true }
   );
+
+  heroChassis?.addEventListener("pointermove", (e) => {
+    if (!hasFinePointer || !gyroCore) return;
+    const rect = gyroCore.getBoundingClientRect();
+    const dx = e.clientX - (rect.left + rect.width / 2);
+    const dy = e.clientY - (rect.top + rect.height / 2);
+    const pull = Math.max(0, 1 - Math.hypot(dx, dy) / 220);
+    coreXSpring.setTarget(Math.max(-5, Math.min(5, (dx / 22) * pull)));
+    coreYSpring.setTarget(Math.max(-5, Math.min(5, (dy / 22) * pull)));
+  });
+
+  heroChassis?.addEventListener("pointerleave", () => {
+    coreXSpring.setTarget(0);
+    coreYSpring.setTarget(0);
+    coreScaleSpring.setTarget(0);
+  });
+
+  gyroCore?.addEventListener("pointerenter", () => {
+    coreScaleSpring.setTarget(0.06);
+  });
+
+  gyroCore?.addEventListener("pointerleave", () => {
+    coreScaleSpring.setTarget(0);
+  });
+
+  gyroCore?.addEventListener("click", () => {
+    dialDetent += 90;
+    syncDial();
+  });
 
   /* 2. Tactile Magnetic Spring Controls & 3D Inertial Armor Plate Tilt (Desktop Pointer) */
   if (hasFinePointer) {
