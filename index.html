@@ -13,6 +13,13 @@
     href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Exo+2:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
     rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="assets/logo-ayudha.svg" />
+  <script>
+    try {
+      if (localStorage.getItem("ayudha-theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 
@@ -23,17 +30,17 @@
     <div class="loader-door loader-door--top" aria-hidden="true">
       <svg class="door-seam-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" focusable="false">
         <!-- Refined top-left armor slab + continuous stepped panel seam (desktop/tablet) -->
-        <polygon class="door-desktop-detail" points="0,0 380,0 440,60 440,170 360,250 0,250" fill="rgba(244, 246, 249, 0.032)" stroke="rgba(200, 212, 232, 0.16)" stroke-width="1.1" vector-effect="non-scaling-stroke" />
-        <path class="door-desktop-detail" d="M440 114 H980 L1044 50 H1440" fill="none" stroke="rgba(200, 212, 232, 0.13)" stroke-width="1" vector-effect="non-scaling-stroke" />
-        <rect class="door-desktop-detail psycho-bar" x="437" y="96" width="3" height="36" fill="#ff66a3" />
+        <polygon class="door-desktop-detail" points="0,0 380,0 440,60 440,170 360,250 0,250" fill="var(--loader-slab)" stroke="var(--loader-stroke)" stroke-width="1.1" vector-effect="non-scaling-stroke" />
+        <path class="door-desktop-detail" d="M440 114 H980 L1044 50 H1440" fill="none" stroke="var(--loader-stroke)" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <rect class="door-desktop-detail psycho-bar" x="437" y="96" width="3" height="36" fill="var(--loader-accent)" />
 
         <!-- Stepped diagonal gate bevel flange -->
-        <polygon class="door-desktop-detail" points="0,564 310,502 332,482 1108,327 1130,338 1440,276 1440,306 0,594" fill="#1e232e" stroke="rgba(200, 212, 232, 0.18)" stroke-width="1" vector-effect="non-scaling-stroke" />
-        <line class="gate-edge door-desktop-detail" x1="0" y1="594" x2="1440" y2="306" stroke="#464f61" stroke-width="1.8" vector-effect="non-scaling-stroke" />
+        <polygon class="door-desktop-detail" points="0,564 310,502 332,482 1108,327 1130,338 1440,276 1440,306 0,594" fill="var(--loader-flange)" stroke="var(--loader-stroke)" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <line class="gate-edge door-desktop-detail" x1="0" y1="594" x2="1440" y2="306" stroke="var(--loader-edge)" stroke-width="1.8" vector-effect="non-scaling-stroke" />
 
         <!-- Mobile portrait native diagonal flange (0,522 -> 1440,378 matches 58% -> 42%) -->
-        <polygon class="door-mobile-detail" points="0,498 1440,354 1440,378 0,522" fill="#1e232e" stroke="rgba(200, 212, 232, 0.18)" stroke-width="1" vector-effect="non-scaling-stroke" />
-        <line class="gate-edge door-mobile-detail" x1="0" y1="522" x2="1440" y2="378" stroke="#464f61" stroke-width="1.6" vector-effect="non-scaling-stroke" />
+        <polygon class="door-mobile-detail" points="0,498 1440,354 1440,378 0,522" fill="var(--loader-flange)" stroke="var(--loader-stroke)" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <line class="gate-edge door-mobile-detail" x1="0" y1="522" x2="1440" y2="378" stroke="var(--loader-edge)" stroke-width="1.6" vector-effect="non-scaling-stroke" />
       </svg>
       <div class="door-detail door-detail--top">
         <span>AYUDHA // BOOT</span>
@@ -43,17 +50,17 @@
     <div class="loader-door loader-door--bottom" aria-hidden="true">
       <svg class="door-seam-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" focusable="false">
         <!-- Mirrored bottom-right armor slab + continuous stepped panel seam (desktop/tablet) -->
-        <polygon class="door-desktop-detail" points="1440,900 1060,900 1000,840 1000,730 1080,650 1440,650" fill="rgba(244, 246, 249, 0.032)" stroke="rgba(200, 212, 232, 0.16)" stroke-width="1.1" vector-effect="non-scaling-stroke" />
-        <path class="door-desktop-detail" d="M1000 786 H460 L396 850 H0" fill="none" stroke="rgba(200, 212, 232, 0.13)" stroke-width="1" vector-effect="non-scaling-stroke" />
-        <rect class="door-desktop-detail psycho-bar" x="1000" y="768" width="3" height="36" fill="#ff66a3" />
+        <polygon class="door-desktop-detail" points="1440,900 1060,900 1000,840 1000,730 1080,650 1440,650" fill="var(--loader-slab)" stroke="var(--loader-stroke)" stroke-width="1.1" vector-effect="non-scaling-stroke" />
+        <path class="door-desktop-detail" d="M1000 786 H460 L396 850 H0" fill="none" stroke="var(--loader-stroke)" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <rect class="door-desktop-detail psycho-bar" x="1000" y="768" width="3" height="36" fill="var(--loader-accent)" />
 
         <!-- Mirrored stepped diagonal gate bevel flange -->
-        <polygon class="door-desktop-detail" points="0,594 1440,306 1440,336 1130,398 1108,418 332,573 310,562 0,624" fill="#1e232e" stroke="rgba(200, 212, 232, 0.18)" stroke-width="1" vector-effect="non-scaling-stroke" />
-        <line class="gate-edge door-desktop-detail" x1="0" y1="594" x2="1440" y2="306" stroke="#464f61" stroke-width="1.8" vector-effect="non-scaling-stroke" />
+        <polygon class="door-desktop-detail" points="0,594 1440,306 1440,336 1130,398 1108,418 332,573 310,562 0,624" fill="var(--loader-flange)" stroke="var(--loader-stroke)" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <line class="gate-edge door-desktop-detail" x1="0" y1="594" x2="1440" y2="306" stroke="var(--loader-edge)" stroke-width="1.8" vector-effect="non-scaling-stroke" />
 
         <!-- Mobile portrait native diagonal flange (0,522 -> 1440,378 matches 58% -> 42%) -->
-        <polygon class="door-mobile-detail" points="0,522 1440,378 1440,402 0,546" fill="#1e232e" stroke="rgba(200, 212, 232, 0.18)" stroke-width="1" vector-effect="non-scaling-stroke" />
-        <line class="gate-edge door-mobile-detail" x1="0" y1="522" x2="1440" y2="378" stroke="#464f61" stroke-width="1.6" vector-effect="non-scaling-stroke" />
+        <polygon class="door-mobile-detail" points="0,522 1440,378 1440,402 0,546" fill="var(--loader-flange)" stroke="var(--loader-stroke)" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <line class="gate-edge door-mobile-detail" x1="0" y1="522" x2="1440" y2="378" stroke="var(--loader-edge)" stroke-width="1.6" vector-effect="non-scaling-stroke" />
       </svg>
       <div class="door-detail door-detail--bottom">
         <span id="loader-status">CHASSIS // INITIALIZING</span>
@@ -61,8 +68,8 @@
       </div>
     </div>
     <svg class="loader-seam-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <line class="loader-seam-line door-desktop-detail" x1="0" y1="594" x2="1440" y2="306" stroke="#ff66a3" stroke-width="2.2" pathLength="100" vector-effect="non-scaling-stroke" />
-      <line class="loader-seam-line door-mobile-detail" x1="0" y1="522" x2="1440" y2="378" stroke="#ff66a3" stroke-width="2" pathLength="100" vector-effect="non-scaling-stroke" />
+      <line class="loader-seam-line door-desktop-detail" x1="0" y1="594" x2="1440" y2="306" stroke="var(--loader-accent)" stroke-width="2.2" pathLength="100" vector-effect="non-scaling-stroke" />
+      <line class="loader-seam-line door-mobile-detail" x1="0" y1="522" x2="1440" y2="378" stroke="var(--loader-accent)" stroke-width="2" pathLength="100" vector-effect="non-scaling-stroke" />
     </svg>
 
     <div class="loader-core-shell">
@@ -73,9 +80,9 @@
         </div>
         <div class="loader-ring-stage">
           <svg class="loader-ring-svg" viewBox="0 0 120 120" width="116" height="116" focusable="false" aria-hidden="true">
-            <circle cx="60" cy="60" r="54" fill="none" stroke="#353d4e" stroke-width="1.5" stroke-dasharray="3 5" />
-            <circle class="loader-ring-track" cx="60" cy="60" r="46" fill="none" stroke="#2a3140" stroke-width="3" />
-            <circle class="loader-ring-fill" id="loader-ring-fill" cx="60" cy="60" r="46" fill="none" stroke="#ff66a3" stroke-width="3" stroke-linecap="square" stroke-dasharray="289" stroke-dashoffset="289" />
+            <circle cx="60" cy="60" r="54" fill="none" stroke="var(--loader-edge)" stroke-width="1.5" stroke-dasharray="3 5" />
+            <circle class="loader-ring-track" cx="60" cy="60" r="46" fill="none" stroke="var(--loader-track)" stroke-width="3" />
+            <circle class="loader-ring-fill" id="loader-ring-fill" cx="60" cy="60" r="46" fill="none" stroke="var(--loader-accent)" stroke-width="3" stroke-linecap="square" stroke-dasharray="289" stroke-dashoffset="289" />
           </svg>
           <div class="loader-mark">
             <img src="assets/logo-ayudha.svg" alt="" width="54" height="54" />
