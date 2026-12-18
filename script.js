@@ -674,6 +674,12 @@ const awardCatalog = [
     title: "Piagam Penghargaan Bupati Ogan Komering Ilir (Predikat Istimewa AA)",
     src: "assets/penghargaan/bupati-oki.jpg",
     download: "Piagam-Bupati-OKI-JDIH.jpg"
+  },
+  {
+    code: "AWD-05 // INOVATOR",
+    title: "Piagam Penghargaan Lomba Pemilihan Inovator 2026 (Pemenang 4: Inovasi MATURITY)",
+    src: "assets/penghargaan/inovator.png",
+    download: "Piagam-Inovator-Maturity-OKI-2026.png"
   }
 ];
 
