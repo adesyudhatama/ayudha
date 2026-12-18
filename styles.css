@@ -1070,34 +1070,59 @@ main,
   display: none;
   padding: 1px;
   min-height: 44px;
-  background: var(--chassis-line);
+  background: var(--accent-hover);
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
-  transition: background-color 0.22s var(--ease);
+  filter: drop-shadow(0 4px 12px rgba(255, 102, 163, 0.28));
+  transition: background-color 0.22s var(--ease), filter 0.22s var(--ease), transform 0.2s var(--ease);
 }
 
 .header-cta:hover {
-  background: var(--accent);
+  background: var(--accent-ink);
+  filter: drop-shadow(0 6px 18px rgba(255, 102, 163, 0.44));
+}
+
+.header-cta:active {
+  transform: scale(0.97);
 }
 
 .header-cta-inner {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: 42px;
   padding: 0 18px;
-  background: var(--chassis-bg);
-  color: var(--chassis-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-family: var(--font-display);
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-size: 0.9rem;
+  font-weight: 700;
   letter-spacing: 0.05em;
+  overflow: hidden;
   clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
   transition: background-color 0.22s var(--ease), color 0.22s var(--ease);
 }
 
+.header-cta-inner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -50%;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transform: skewX(-24deg);
+  transition: left 0.48s var(--ease);
+  pointer-events: none;
+}
+
 .header-cta:hover .header-cta-inner {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--accent-hover);
+}
+
+.header-cta:hover .header-cta-inner::after {
+  left: 125%;
 }
 
 /* ── Shared Layout & Buttons ──────────────────────────────────────────────── */
@@ -3555,8 +3580,24 @@ main,
   }
 
   .stack-bays {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1.45fr 1fr;
     gap: 20px;
+  }
+
+  .stack-bay--wide {
+    grid-column: 1 / -1;
+  }
+
+  .stack-row--5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .stack-row--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stack-row--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .project-flagship {
