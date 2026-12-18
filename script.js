@@ -1,10 +1,13 @@
-/* ── Page Loader (Mecha Split-Shutter Boot Sequence) ─────────────────────── */
+/* ── Page Loader (Mecha Split-Shutter Boot Sequence + SVG Lock Ring) ─────── */
 const pageLoader = document.querySelector(".page-loader");
 
 if (pageLoader) {
   const pctEl = document.getElementById("loader-pct");
+  const statusEl = document.getElementById("loader-status");
+  const ringFill = document.getElementById("loader-ring-fill");
   const segments = Array.from(pageLoader.querySelectorAll(".loader-segments i"));
   const reduceBoot = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const RING_CIRCUMFERENCE = 289;
   let bootClosed = false;
 
   const finishBoot = () => {
@@ -14,20 +17,25 @@ if (pageLoader) {
       pageLoader.remove();
       return;
     }
-    pageLoader.classList.add("is-unlocking");
+    pageLoader.classList.add("is-locked");
+    if (statusEl) statusEl.textContent = "SYSTEM // ONLINE";
+
     window.setTimeout(() => {
-      pageLoader.classList.add("is-opening");
+      pageLoader.classList.add("is-unlocking");
       window.setTimeout(() => {
-        pageLoader.remove();
-      }, 650);
-    }, 240);
+        pageLoader.classList.add("is-opening");
+        window.setTimeout(() => {
+          pageLoader.remove();
+        }, 560);
+      }, 160);
+    }, 90);
   };
 
   if (reduceBoot) {
     finishBoot();
   } else {
     const startTime = performance.now();
-    const duration = 760;
+    const duration = 520;
 
     const tickBoot = (now) => {
       const t = Math.min(1, (now - startTime) / duration);
@@ -38,6 +46,10 @@ if (pageLoader) {
         pctEl.textContent = `${String(pct).padStart(2, "0")}%`;
       }
 
+      if (ringFill) {
+        ringFill.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - eased)).toFixed(1);
+      }
+
       const litCount = Math.ceil(eased * segments.length);
       segments.forEach((seg, i) => {
         seg.classList.toggle("is-lit", i < litCount);
@@ -46,12 +58,12 @@ if (pageLoader) {
       if (t < 1) {
         window.requestAnimationFrame(tickBoot);
       } else {
-        window.setTimeout(finishBoot, 90);
+        finishBoot();
       }
     };
 
     window.requestAnimationFrame(tickBoot);
-    window.setTimeout(finishBoot, 1900);
+    window.setTimeout(finishBoot, 1200);
   }
 }
 

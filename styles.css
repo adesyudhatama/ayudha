@@ -160,39 +160,71 @@ h1, h2, h3, p, dl, dt, dd, ul {
 
 .loader-door {
   position: absolute;
-  left: 0;
-  right: 0;
-  height: 50.5%;
+  inset: 0;
   background: #171a22;
   display: flex;
-  align-items: flex-end;
   justify-content: center;
+  overflow: hidden;
   will-change: transform;
-  transition: transform 0.62s cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 0.54s cubic-bezier(0.76, 0, 0.24, 1);
 }
 
+.door-seam-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: rgba(244, 246, 249, 0.14);
+  pointer-events: none;
+}
+
+.gate-edge {
+  transition: stroke 0.25s var(--ease);
+}
+
+.psycho-line,
+.psycho-bar {
+  opacity: 0.35;
+  transition: opacity 0.25s var(--ease);
+}
+
+.page-loader.is-locked .psycho-line,
+.page-loader.is-locked .psycho-bar,
+.page-loader.is-unlocking .psycho-line,
+.page-loader.is-unlocking .psycho-bar {
+  opacity: 1;
+}
+
+.page-loader.is-locked .gate-edge,
+.page-loader.is-unlocking .gate-edge {
+  stroke: #ff66a3;
+}
+
+/* Diagonal interlocking blast-gates passing cleanly through (50%, 50%) */
 .loader-door--top {
-  top: 0;
-  border-bottom: 1px solid #353d4e;
-  padding-bottom: 18px;
+  align-items: flex-start;
+  padding-top: max(20px, env(safe-area-inset-top, 20px));
+  clip-path: polygon(0 0, 100% 0, 100% 34%, 0 66%);
 }
 
 .loader-door--bottom {
-  bottom: 0;
-  align-items: flex-start;
-  border-top: 1px solid #353d4e;
-  padding-top: 18px;
+  align-items: flex-end;
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 24px));
+  clip-path: polygon(0 66%, 100% 34%, 100% 100%, 0 100%);
 }
 
+/* Diagonal shear opening: Top-Left retracts UP-LEFT, Bottom-Right retracts DOWN-RIGHT */
 .page-loader.is-opening .loader-door--top {
-  transform: translate3d(0, -104%, 0);
+  transform: translate3d(-26%, -104%, 0);
 }
 
 .page-loader.is-opening .loader-door--bottom {
-  transform: translate3d(0, 104%, 0);
+  transform: translate3d(26%, 104%, 0);
 }
 
 .door-detail {
+  position: relative;
+  z-index: 1;
   width: min(var(--container), calc(100% - 40px));
   display: flex;
   align-items: center;
@@ -200,9 +232,13 @@ h1, h2, h3, p, dl, dt, dd, ul {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.1em;
-  color: #8f99ad;
+  color: #9ba5b9;
   opacity: 0;
   animation: loaderFadeIn 0.35s var(--ease) 0.08s forwards;
+}
+
+.page-loader.is-locked #loader-status {
+  color: #ff66a3;
 }
 
 .door-hatch {
@@ -221,46 +257,37 @@ h1, h2, h3, p, dl, dt, dd, ul {
   font-weight: 600;
 }
 
-/* Center laser seam that zips across right before shutters part */
-.loader-seam {
+/* Diagonal laser seam that zips across (0,66%) -> (100%,34%) before doors shear open */
+.loader-seam-svg {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 2px;
-  transform: translateY(-50%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 2;
   pointer-events: none;
 }
 
-.loader-seam i {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent 0%, #ff66a3 20%, #ff66a3 80%, transparent 100%);
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 0.32s var(--ease), opacity 0.25s var(--ease);
+.loader-seam-line {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.22s var(--ease), opacity 0.18s var(--ease);
 }
 
-.page-loader.is-unlocking .loader-seam i {
-  transform: scaleX(1);
+.page-loader.is-unlocking .loader-seam-line {
+  stroke-dashoffset: 0;
 }
 
-.page-loader.is-opening .loader-seam i {
+.page-loader.is-opening .loader-seam-line {
   opacity: 0;
 }
 
-/* Center Core Lock Plate */
-.loader-core {
+/* Center Core Lock Plate (Continuous 1px nested-chamfer bevel + mobile scaling) */
+.loader-core-shell {
   position: relative;
   z-index: 3;
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  padding: 28px 42px;
-  background: #1e222b;
-  border: 1px solid #464f61;
+  width: min(300px, calc(100% - 40px));
+  padding: 1px;
+  background: #4d576c;
   clip-path: polygon(
     0 0,
     calc(100% - 18px) 0,
@@ -270,19 +297,95 @@ h1, h2, h3, p, dl, dt, dd, ul {
     0 calc(100% - 18px)
   );
   animation: coreLockIn 0.45s var(--ease-spring) forwards;
-  transition: transform 0.32s var(--ease), opacity 0.26s var(--ease);
+  transition: transform 0.32s var(--ease), opacity 0.26s var(--ease), background-color 0.25s var(--ease);
 }
 
-.page-loader.is-unlocking .loader-core,
-.page-loader.is-opening .loader-core {
+.page-loader.is-locked .loader-core-shell {
+  background: #ff66a3;
+}
+
+.page-loader.is-unlocking .loader-core-shell,
+.page-loader.is-opening .loader-core-shell {
   transform: scale(0.88);
   opacity: 0;
 }
 
+.loader-core {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 28px 28px 30px;
+  background: #1e222b;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 17px) 0,
+    100% 17px,
+    100% 100%,
+    17px 100%,
+    0 calc(100% - 17px)
+  );
+}
+
+.loader-core::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24px;
+  width: 56px;
+  height: 2px;
+  background: #ff66a3;
+}
+
+@media (max-width: 480px) {
+  .loader-core {
+    gap: 14px;
+    padding: 24px 20px 26px;
+  }
+
+  .loader-ring-stage {
+    width: 100px;
+    height: 100px;
+  }
+
+  .loader-ring-svg {
+    width: 100px;
+    height: 100px;
+  }
+
+  .loader-mark {
+    width: 64px;
+    height: 64px;
+  }
+
+  .loader-mark img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .loader-meta strong {
+    font-size: 1.18rem;
+  }
+
+  .loader-segments i {
+    width: 13px;
+  }
+
+  .door-detail {
+    font-size: 0.66rem;
+    letter-spacing: 0.07em;
+  }
+}
+
 .loader-brackets {
   position: absolute;
-  inset: 8px;
+  inset: 12px;
   pointer-events: none;
+  transition: transform 0.28s var(--ease-spring);
+}
+
+.page-loader.is-locked .loader-brackets {
+  transform: scale(0.92);
 }
 
 .loader-brackets span {
@@ -308,20 +411,33 @@ h1, h2, h3, p, dl, dt, dd, ul {
   border-bottom-width: 2px;
 }
 
+.loader-ring-stage {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  display: grid;
+  place-items: center;
+}
+
+.loader-ring-svg {
+  transform: rotate(-90deg);
+}
+
 .loader-mark {
-  width: 82px;
-  height: 82px;
+  position: absolute;
+  width: 74px;
+  height: 74px;
   display: grid;
   place-items: center;
   background: #171a22;
+  border-radius: 50%;
   border: 1px solid #3b4354;
-  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
 }
 
 .loader-mark img {
-  width: 58px;
-  height: 58px;
-  animation: logoAperture 0.55s var(--ease-spring) 0.1s both;
+  width: 48px;
+  height: 48px;
+  animation: logoAperture 0.55s var(--ease-spring) 0.08s both;
 }
 
 .loader-meta {
@@ -1270,21 +1386,52 @@ main,
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .focus-tags li {
-  padding: 4px 11px;
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: var(--ink);
-  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
 }
 
-/* Right Dark Obsidian Chassis Bay (Direct nod to reference Image 2) */
+.focus-tags li::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(225deg, var(--surface-recessed) 46%, var(--line-strong) 46%, var(--line-strong) 58%, transparent 58%);
+  pointer-events: none;
+}
+
+.tag-idx {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 8px;
+  background: var(--chassis-bg);
+  color: var(--accent-on-dark);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.tag-name {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px 5px 10px;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+/* Right Gunmetal Chassis Bay (Continuous 1px bevel on all chamfered corners in Light & Dark) */
 .hero-chassis {
   position: relative;
   display: flex;
@@ -1295,14 +1442,30 @@ main,
   background: var(--chassis-bg);
   color: var(--chassis-ink);
   border: 1px solid var(--chassis-line);
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--cut-lg)) 0,
-    100% var(--cut-lg),
-    100% 100%,
-    var(--cut-md) 100%,
-    0 calc(100% - var(--cut-md))
-  );
+}
+
+.hero-chassis::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(225deg, var(--bg) 48%, var(--chassis-line) 48%, var(--chassis-line) 54%, transparent 54%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hero-chassis::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  bottom: -1px;
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(45deg, var(--bg) 48%, var(--chassis-line) 48%, var(--chassis-line) 55%, transparent 55%);
+  pointer-events: none;
+  z-index: 2;
 }
 
 .chassis-top-bar {
@@ -2827,6 +2990,7 @@ main,
 
 /* ── 06 / CONTACT: COMMAND MODULE ─────────────────────────────────────────── */
 .contact-chassis {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr;
   gap: 24px;
@@ -2834,13 +2998,18 @@ main,
   background: var(--chassis-bg);
   color: var(--chassis-ink);
   border: 1px solid var(--chassis-line);
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--cut-lg)) 0,
-    100% var(--cut-lg),
-    100% 100%,
-    0 100%
-  );
+}
+
+.contact-chassis::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(225deg, var(--bg) 48%, var(--chassis-line) 48%, var(--chassis-line) 54%, transparent 54%);
+  pointer-events: none;
+  z-index: 2;
 }
 
 .contact-main .section-index {
