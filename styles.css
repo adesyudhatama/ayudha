@@ -257,7 +257,38 @@ h1, h2, h3, p, dl, dt, dd, ul {
   font-weight: 600;
 }
 
-/* Diagonal laser seam that zips across (0,66%) -> (100%,34%) before doors shear open */
+/* Show crisp portrait-tuned diagonal gate on mobile (<640px), landscape panels on 640px+ */
+.door-mobile-detail {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .door-desktop-detail {
+    display: none;
+  }
+
+  .door-mobile-detail {
+    display: initial;
+  }
+
+  .loader-door--top {
+    clip-path: polygon(0 0, 100% 0, 100% 42%, 0 58%);
+  }
+
+  .loader-door--bottom {
+    clip-path: polygon(0 58%, 100% 42%, 100% 100%, 0 100%);
+  }
+
+  .page-loader.is-opening .loader-door--top {
+    transform: translate3d(-18%, -104%, 0);
+  }
+
+  .page-loader.is-opening .loader-door--bottom {
+    transform: translate3d(18%, 104%, 0);
+  }
+}
+
+/* Diagonal laser seam that zips across before doors shear open */
 .loader-seam-svg {
   position: absolute;
   inset: 0;
