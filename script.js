@@ -1,109 +1,234 @@
-/* ── Page Loader ─────────────────────────────────────────────── */
+/* ── Page Loader ─────────────────────────────────────────────────────────── */
 const pageLoader = document.querySelector(".page-loader");
 
 const hideLoader = () => {
-  if (!pageLoader) return;
+  if (!pageLoader || pageLoader.classList.contains("is-hidden")) return;
   pageLoader.classList.add("is-hidden");
   window.setTimeout(() => {
     pageLoader.remove();
-  }, 620);
+  }, 400);
 };
 
 window.addEventListener("load", () => {
-  window.setTimeout(hideLoader, 850);
+  window.setTimeout(hideLoader, 420);
 });
 
-window.setTimeout(hideLoader, 2400);
+window.setTimeout(hideLoader, 1400);
 
-/* ── Scroll Reveal ──────────────────────────────────────────── */
-const revealItems = document.querySelectorAll(".reveal");
+/* ── Theme Toggle (Light Hull / Dark Hull) ───────────────────────────────── */
+const root = document.documentElement;
+const themeToggle = document.getElementById("theme-toggle");
+const themeLabel = themeToggle?.querySelector(".theme-toggle-label");
 
-const revealObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        revealObserver.unobserve(entry.target);
-      }
+const applyTheme = (theme) => {
+  const isDark = theme === "dark";
+  root.setAttribute("data-theme", isDark ? "dark" : "light");
+  if (themeToggle) {
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+  }
+  if (themeLabel) {
+    themeLabel.textContent = isDark ? "Mode Terang" : "Mode Gelap";
+  }
+};
+
+const savedTheme = (() => {
+  try {
+    return window.localStorage.getItem("ayudha-theme");
+  } catch {
+    return null;
+  }
+})();
+
+applyTheme(savedTheme === "dark" ? "dark" : "light");
+
+themeToggle?.addEventListener("click", (event) => {
+  const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  const save = () => {
+    applyTheme(next);
+    try {
+      window.localStorage.setItem("ayudha-theme", next);
+    } catch {
+      // Ignore storage errors in restricted browsing contexts
+    }
+  };
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion) {
+    save();
+    return;
+  }
+
+  const rect = themeToggle.getBoundingClientRect();
+  const x = event.clientX || rect.left + rect.width / 2;
+  const y = event.clientY || rect.top + rect.height / 2;
+  const maxRadius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  );
+
+  if (typeof document.startViewTransition === "function") {
+    const transition = document.startViewTransition(() => {
+      save();
     });
-  },
-  { threshold: 0.16 }
-);
 
-revealItems.forEach((item, index) => {
-  item.style.transitionDelay = `${Math.min(index * 90, 360)}ms`;
-  revealObserver.observe(item);
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${maxRadius}px at ${x}px ${y}px)`
+            ]
+          },
+          {
+            duration: 580,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)"
+          }
+        );
+      })
+      .catch(() => {
+        // Theme is already applied if transition animation is skipped
+      });
+  } else {
+    const ripple = document.createElement("div");
+    ripple.className = "theme-ripple-fallback";
+    ripple.style.setProperty("--rx", `${x}px`);
+    ripple.style.setProperty("--ry", `${y}px`);
+    ripple.style.background = next === "dark" ? "#0b0d12" : "#eceef2";
+    document.body.appendChild(ripple);
+    void ripple.offsetWidth;
+    ripple.style.clipPath = `circle(${maxRadius}px at ${x}px ${y}px)`;
+    window.setTimeout(() => {
+      save();
+      ripple.style.opacity = "0";
+      window.setTimeout(() => ripple.remove(), 260);
+    }, 320);
+  }
 });
 
-/* ── Pointer Move Tracking ──────────────────────────────────── */
-document
-  .querySelectorAll(
-    ".profile-card, .project-card, .achievement-card, .profile-skills, .contact-panel, .filled-button, .tonal-button"
-  )
-  .forEach((item) => {
-    item.addEventListener("pointermove", (event) => {
-      const rect = item.getBoundingClientRect();
-      item.style.setProperty("--x", `${event.clientX - rect.left}px`);
-      item.style.setProperty("--y", `${event.clientY - rect.top}px`);
-    });
+/* ── Interactive Unit Dossier Switcher ───────────────────────────────────── */
+const tabButtons = Array.from(document.querySelectorAll("[data-unit-filter]"));
+const dossierGrid = document.getElementById("dossier-grid");
+const dossierPlates = Array.from(document.querySelectorAll(".dossier-plate"));
+
+const setUnitFilter = (filter, highlightUnit = null) => {
+  tabButtons.forEach((btn) => {
+    const active = btn.dataset.unitFilter === filter;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", String(active));
   });
 
-/* ── Mobile Nav Active State Tracking ───────────────────────── */
-const mobileNavItems = document.querySelectorAll(".mobile-nav-item");
+  if (dossierGrid) {
+    dossierGrid.classList.toggle("is-single", filter !== "all");
+  }
+
+  dossierPlates.forEach((plate) => {
+    const unit = plate.dataset.unit;
+    const show = filter === "all" || unit === filter;
+    plate.hidden = !show;
+    plate.classList.toggle("is-highlighted", highlightUnit !== null && unit === highlightUnit);
+    if (show) {
+      plate.classList.add("visible");
+      plate.classList.remove("is-entering");
+      void plate.offsetWidth;
+      plate.classList.add("is-entering");
+    }
+  });
+};
+
+tabButtons.forEach((btn, idx) => {
+  btn.addEventListener("click", () => {
+    setUnitFilter(btn.dataset.unitFilter || "all");
+  });
+
+  btn.addEventListener("keydown", (event) => {
+    let targetIdx = null;
+    if (event.key === "ArrowRight") targetIdx = (idx + 1) % tabButtons.length;
+    if (event.key === "ArrowLeft") targetIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+    if (event.key === "Home") targetIdx = 0;
+    if (event.key === "End") targetIdx = tabButtons.length - 1;
+
+    if (targetIdx !== null) {
+      event.preventDefault();
+      tabButtons[targetIdx].focus();
+      setUnitFilter(tabButtons[targetIdx].dataset.unitFilter || "all");
+    }
+  });
+});
+
+document.querySelectorAll("[data-select-unit]").forEach((trigger) => {
+  trigger.addEventListener("click", () => {
+    const unit = trigger.getAttribute("data-select-unit");
+    if (!unit) return;
+    setUnitFilter(unit, unit);
+  });
+});
+
+/* ── Scroll Reveal ───────────────────────────────────────────────────────── */
+const revealItems = document.querySelectorAll(".reveal");
+
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+
+  revealItems.forEach((item, index) => {
+    item.style.transitionDelay = `${Math.min(index * 55, 220)}ms`;
+    revealObserver.observe(item);
+  });
+} else {
+  revealItems.forEach((item) => item.classList.add("visible"));
+}
+
+/* ── Active Section Tracking (Desktop & Mobile Nav) ──────────────────────── */
+const navLinks = document.querySelectorAll(".desktop-nav a, .mobile-dock a");
 const trackedSections = document.querySelectorAll("section[id]");
 
-if (mobileNavItems.length && trackedSections.length) {
+if (navLinks.length && trackedSections.length && "IntersectionObserver" in window) {
   const sectionObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          const sectionId = entry.target.getAttribute("id");
-          mobileNavItems.forEach((item) => {
-            const href = item.getAttribute("href");
-            item.classList.toggle("active", href === `#${sectionId}`);
+          const id = entry.target.getAttribute("id");
+          navLinks.forEach((link) => {
+            link.classList.toggle("is-active", link.getAttribute("href") === `#${id}`);
           });
         }
       });
     },
-    { rootMargin: "-30% 0px -50% 0px", threshold: 0 }
+    { rootMargin: "-25% 0px -55% 0px", threshold: 0 }
   );
 
-  trackedSections.forEach((section) => sectionObserver.observe(section));
+  trackedSections.forEach((sec) => sectionObserver.observe(sec));
 }
 
-/* ── Hide/Show Navbars on Scroll Direction ──────────────────── */
-const topBar = document.querySelector(".top-app-bar");
-const mobileNav = document.querySelector(".mobile-nav");
-const SCROLL_DEAD_ZONE = 8;
-
+/* ── Header Scroll Visibility (Keeps visible when keyboard-focused) ──────── */
+const siteHeader = document.querySelector(".site-header");
 let lastScrollY = window.scrollY;
 let ticking = false;
 
-const updateNavVisibility = () => {
-  const currentScrollY = window.scrollY;
-  const delta = currentScrollY - lastScrollY;
+const updateHeader = () => {
+  const currentY = window.scrollY;
+  const delta = currentY - lastScrollY;
+  const headerHasFocus = siteHeader?.contains(document.activeElement);
 
-  // Don't toggle if within dead zone (prevents jitter)
-  if (Math.abs(delta) < SCROLL_DEAD_ZONE) {
-    ticking = false;
-    return;
+  if (Math.abs(delta) >= 8 && siteHeader) {
+    if (delta > 0 && currentY > 140 && !headerHasFocus) {
+      siteHeader.classList.add("nav-hidden");
+    } else {
+      siteHeader.classList.remove("nav-hidden");
+    }
+    lastScrollY = currentY;
   }
-
-  const isScrollingDown = delta > 0;
-  const isPastHero = currentScrollY > 120;
-
-  if (isScrollingDown && isPastHero) {
-    // Scrolling down — hide top navbar
-    if (topBar) topBar.classList.add("nav-hidden");
-  } else {
-    // Scrolling up or at top — show top navbar
-    if (topBar) topBar.classList.remove("nav-hidden");
-  }
-
-  // Mobile nav stays visible
-  if (mobileNav) mobileNav.classList.remove("nav-hidden");
-
-  lastScrollY = currentScrollY;
   ticking = false;
 };
 
@@ -111,9 +236,212 @@ window.addEventListener(
   "scroll",
   () => {
     if (!ticking) {
-      window.requestAnimationFrame(updateNavVisibility);
+      window.requestAnimationFrame(updateHeader);
       ticking = true;
     }
   },
   { passive: true }
 );
+
+/* ── Spring-Damper Physics Engine (Auto-Sleep RAF) ───────────────────────── */
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+if (!prefersReducedMotion) {
+  const springs = [];
+  let rafId = null;
+
+  const wakePhysics = () => {
+    if (rafId === null) {
+      rafId = window.requestAnimationFrame(stepPhysics);
+    }
+  };
+
+  const createSpring = (stiffness, damping, onUpdate) => {
+    const spring = {
+      value: 0,
+      target: 0,
+      velocity: 0,
+      stiffness,
+      damping,
+      onUpdate,
+      setTarget(next) {
+        this.target = next;
+        wakePhysics();
+      }
+    };
+    springs.push(spring);
+    return spring;
+  };
+
+  const stepPhysics = () => {
+    let anyActive = false;
+
+    for (let i = 0; i < springs.length; i += 1) {
+      const s = springs[i];
+      const force = (s.target - s.value) * s.stiffness;
+      s.velocity = (s.velocity + force) * s.damping;
+      s.value += s.velocity;
+
+      const settled = Math.abs(s.target - s.value) < 0.002 && Math.abs(s.velocity) < 0.002;
+      if (settled) {
+        s.value = s.target;
+        s.velocity = 0;
+      } else {
+        anyActive = true;
+      }
+      s.onUpdate(s.value);
+    }
+
+    if (anyActive) {
+      rafId = window.requestAnimationFrame(stepPhysics);
+    } else {
+      rafId = null;
+    }
+  };
+
+  /* 1. Scroll-Driven Inertial Gyroscope (Hero Reticle + Backdrop Seams) */
+  const reticleSvg = document.querySelector(".chassis-reticle-wrap svg");
+  const backdropSvg = document.querySelector(".mecha-frame-svg");
+
+  const scrollSpring = createSpring(0.085, 0.78, (y) => {
+    if (reticleSvg) {
+      const angle = (y * 0.14) % 360;
+      reticleSvg.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+    }
+    if (backdropSvg) {
+      const shift = Math.min(Math.max(-y * 0.06, -90), 90);
+      backdropSvg.style.transform = `translate3d(0, ${shift.toFixed(2)}px, 0)`;
+    }
+  });
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      scrollSpring.setTarget(window.scrollY);
+    },
+    { passive: true }
+  );
+
+  /* 2. Tactile Magnetic Spring Controls & 3D Inertial Armor Plate Tilt (Desktop Pointer) */
+  if (hasFinePointer) {
+    const magneticTargets = document.querySelectorAll(".btn, .theme-toggle, .header-cta");
+    magneticTargets.forEach((el) => {
+      el.classList.add("physics-magnetic");
+      let mx = 0;
+      let my = 0;
+
+      const applyTransform = () => {
+        el.style.transform =
+          Math.abs(mx) < 0.01 && Math.abs(my) < 0.01
+            ? ""
+            : `translate3d(${mx.toFixed(2)}px, ${my.toFixed(2)}px, 0)`;
+      };
+
+      const sx = createSpring(0.18, 0.72, (v) => {
+        mx = v;
+        applyTransform();
+      });
+      const sy = createSpring(0.18, 0.72, (v) => {
+        my = v;
+        applyTransform();
+      });
+
+      el.addEventListener("pointermove", (e) => {
+        const rect = el.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        sx.setTarget(nx * 9);
+        sy.setTarget(ny * 7);
+      });
+
+      el.addEventListener("pointerleave", () => {
+        sx.setTarget(0);
+        sy.setTarget(0);
+      });
+    });
+
+    const tiltTargets = document.querySelectorAll(
+      ".hero-chassis, .project-flagship, .project-plate"
+    );
+    tiltTargets.forEach((el) => {
+      el.classList.add("physics-tilt");
+      let rx = 0;
+      let ry = 0;
+
+      const applyTilt = () => {
+        el.style.transform =
+          Math.abs(rx) < 0.01 && Math.abs(ry) < 0.01
+            ? ""
+            : `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      };
+
+      const srx = createSpring(0.12, 0.76, (v) => {
+        rx = v;
+        applyTilt();
+      });
+      const sry = createSpring(0.12, 0.76, (v) => {
+        ry = v;
+        applyTilt();
+      });
+
+      el.addEventListener("pointermove", (e) => {
+        const rect = el.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        srx.setTarget(-ny * 5);
+        sry.setTarget(nx * 5);
+      });
+
+      el.addEventListener("pointerleave", () => {
+        srx.setTarget(0);
+        sry.setTarget(0);
+      });
+    });
+
+    /* 3. Subtle Spring Portrait Depth inside Dossier Stages */
+    document.querySelectorAll(".dossier-plate").forEach((card) => {
+      const portrait = card.querySelector(".stage-portrait");
+      if (!portrait) return;
+
+      let px = 0;
+      let py = 0;
+      let ps = 1;
+
+      const applyPortrait = () => {
+        portrait.style.transform =
+          Math.abs(px) < 0.01 && Math.abs(py) < 0.01 && Math.abs(ps - 1) < 0.001
+            ? ""
+            : `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) scale(${ps.toFixed(4)})`;
+      };
+
+      const spx = createSpring(0.11, 0.78, (v) => {
+        px = v;
+        applyPortrait();
+      });
+      const spy = createSpring(0.11, 0.78, (v) => {
+        py = v;
+        applyPortrait();
+      });
+      const sps = createSpring(0.12, 0.76, (v) => {
+        ps = 1 + v;
+        applyPortrait();
+      });
+
+      card.addEventListener("pointermove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        spx.setTarget(nx * -8);
+        spy.setTarget(ny * -4);
+        sps.setTarget(0.03);
+      });
+
+      card.addEventListener("pointerleave", () => {
+        spx.setTarget(0);
+        spy.setTarget(0);
+        sps.setTarget(0);
+      });
+    });
+  }
+}
