@@ -1,546 +1,776 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="AYUDHA" />
-  <title>Developer Profile | AYUDHA</title>
+  <meta name="description" content="AYUDHA: Profil tim developer aplikasi layanan publik digital Ades Yudhatama dan Ayu Lestari." />
+  <title>AYUDHA | Developer Profile</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="icon" type="image/x-icon" href="assets/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="assets/logo-ayudha.svg" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 
 <body>
-  <div class="page-loader" role="status" aria-live="polite" aria-label="Memuat website AYUDHA">
-    <div class="loader-card">
-      <div class="loader-orbit" aria-hidden="true">
-        <span></span>
-        <span></span>
-        <span></span>
-        <img src="assets/logo-dummy.svg" alt="" />
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <div class="page-loader" role="status" aria-live="polite" aria-label="Memuat profil AYUDHA">
+    <div class="loader-plate">
+      <div class="loader-mark">
+        <img src="assets/logo-ayudha.svg" alt="" width="56" height="56" />
       </div>
-      <p>AYUDHA</p>
+      <div class="loader-meta">
+        <strong>AYUDHA</strong>
+        <span>INIT // DEV-PROFILE</span>
+      </div>
+      <div class="loader-bar" aria-hidden="true"><i></i></div>
     </div>
   </div>
 
-  <div class="ambient" aria-hidden="true"></div>
+  <div class="mecha-backdrop" aria-hidden="true">
+    <svg class="mecha-frame-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMin slice" focusable="false">
+      <!-- Asymmetric diagonal armor seam lines inspired by industrial mecha hull plating -->
+      <path d="M0 118 H132 L184 170 H420" fill="none" stroke="currentColor" stroke-width="1" />
+      <path d="M1440 164 H1286 L1234 216 H1040" fill="none" stroke="currentColor" stroke-width="1" />
+      <path d="M0 540 H96 L142 586 V740 L188 786 H340" fill="none" stroke="currentColor" stroke-width="1" />
+      <path d="M1440 620 H1318 L1272 666 V820" fill="none" stroke="currentColor" stroke-width="1" />
+      <path d="M84 0 V86 L116 118" fill="none" stroke="currentColor" stroke-width="1" />
+      <path d="M1368 0 V120 L1324 164" fill="none" stroke="currentColor" stroke-width="1" />
+      <!-- Precision registration crosshairs -->
+      <g stroke="currentColor" stroke-width="1.2">
+        <path d="M44 170 h12 M50 164 v12" />
+        <path d="M1384 216 h12 M1390 210 v12" />
+        <path d="M44 740 h12 M50 734 v12" />
+        <path d="M1384 666 h12 M1390 660 v12" />
+      </g>
+    </svg>
+  </div>
 
-  <header class="top-app-bar">
-    <a class="brand" href="#" aria-label="SIPUTRI Developer Home">
-      <span class="brand-mark">
-        <img src="assets/logo-dummy.svg" alt="Logo AYUDHA" />
-      </span>
-      <span>
-        <strong>AYUDHA</strong>
-        <small>Developer Profile</small>
-      </span>
-    </a>
-    <nav class="desktop-nav" aria-label="Navigasi utama">
-      <a href="#team">Team</a>
-      <a href="#tools">Tools</a>
-      <a href="#projects">Projects</a>
-      <a href="#achievements">Capaian</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <div class="mobile-header-actions">
-      <a class="header-chip" href="#team">
-        <span class="material-symbols-rounded" aria-hidden="true">groups</span>
-        Team
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="AYUDHA Developer Profile Beranda">
+        <span class="brand-plate">
+          <img src="assets/logo-ayudha.svg" alt="Logo AYUDHA" width="32" height="32" />
+        </span>
+        <span class="brand-text">
+          <strong>AYUDHA</strong>
+          <small>DEV.PROFILE // OKI</small>
+        </span>
       </a>
-      <a class="header-contact-pill" href="https://wa.me/6285777994035" target="_blank" rel="noreferrer">
-        <span class="material-symbols-rounded" aria-hidden="true">chat</span>
-        Hubungi
-      </a>
+
+      <nav class="desktop-nav" aria-label="Navigasi utama">
+        <a href="#team"><span class="nav-idx">01</span>Tim</a>
+        <a href="#tools"><span class="nav-idx">02</span>Stack</a>
+        <a href="#projects"><span class="nav-idx">03</span>Proyek</a>
+        <a href="#achievements"><span class="nav-idx">04</span>Capaian</a>
+        <a href="#contact"><span class="nav-idx">05</span>Kontak</a>
+      </nav>
+
+      <div class="header-controls">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Ganti mode tampilan gelap atau terang">
+          <span class="theme-toggle-inner">
+            <span class="theme-icon-wrap" aria-hidden="true">
+              <svg class="theme-icon icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z" />
+              </svg>
+              <svg class="theme-icon icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <circle cx="12" cy="12" r="4" />
+                <line x1="12" y1="2.5" x2="12" y2="5" />
+                <line x1="12" y1="19" x2="12" y2="21.5" />
+                <line x1="2.5" y1="12" x2="5" y2="12" />
+                <line x1="19" y1="12" x2="21.5" y2="12" />
+                <line x1="5.3" y1="5.3" x2="7.1" y2="7.1" />
+                <line x1="16.9" y1="16.9" x2="18.7" y2="18.7" />
+                <line x1="18.7" y1="5.3" x2="16.9" y2="7.1" />
+                <line x1="7.1" y1="16.9" x2="5.3" y2="18.7" />
+              </svg>
+            </span>
+            <span class="theme-toggle-label">Mode Gelap</span>
+            <span class="theme-switch-track" aria-hidden="true">
+              <i class="theme-switch-thumb"></i>
+            </span>
+          </span>
+        </button>
+        <a class="header-cta" href="https://wa.me/6285777994035" target="_blank" rel="noreferrer">
+          Hubungi
+        </a>
+      </div>
     </div>
-    <a class="icon-button" href="#team" aria-label="Lihat developer">
-      <span class="material-symbols-rounded" aria-hidden="true">groups</span>
-    </a>
   </header>
 
-  <main>
-    <section class="hero section-shell">
-      <div class="hero-copy reveal">
-        <p class="eyebrow">Meet The Team</p>
-        <h1>About Developer</h1>
-        <p class="lead">
-          a passionate team of creators, builders, and problem-solvers dedicated to crafting modern digital experiences.
-          We combine creativity, technology, and innovation to build solutions that are simple, impactful, and made to
-          grow with the future.
-        </p>
-        <div class="hero-actions" aria-label="Aksi utama">
-          <a class="filled-button" href="#team">
-            <span class="material-symbols-rounded" aria-hidden="true">arrow_downward</span>
-            Lihat Profil
-          </a>
-          <a class="tonal-button" href="https://wa.me/6285777994035" target="_blank" rel="noreferrer">
-            <span class="material-symbols-rounded" aria-hidden="true">chat</span>
-            Contact Us
-          </a>
-        </div>
-      </div>
+  <main id="main-content">
+    <!-- 01 / HERO: ASYMMETRIC SPLIT MECHA CHASSIS -->
+    <section class="hero section-wrap" aria-labelledby="hero-title">
+      <div class="hero-grid">
+        <div class="hero-primary mecha-plate reveal">
+          <div class="plate-rail" aria-hidden="true">
+            <span class="plate-code">SYS.01 // AYUDHA</span>
+            <span class="plate-ticks"></span>
+            <span class="plate-code">ID-OKI</span>
+          </div>
 
-      <div class="hero-stage reveal" aria-label="Ringkasan developer">
-        <article class="floating-profile yudha">
-          <img src="assets/yudha.png" alt="Avatar pixel art Ades Yudhatama" />
-          <div>
-            <span>Front-End</span>
-            <strong>Ades Yudhatama</strong>
+          <h1 id="hero-title">
+            About <span class="title-accent">Developer</span>
+          </h1>
+
+          <p class="hero-lead">
+            Tim pengembang aplikasi digital yang memadukan desain antarmuka presisi dan arsitektur sistem yang stabil untuk layanan publik modern, terukur, dan mudah digunakan.
+          </p>
+
+          <div class="hero-actions" aria-label="Aksi utama">
+            <a class="btn btn-primary" href="#team">
+              Lihat Profil Tim
+            </a>
+            <a class="btn btn-secondary" href="https://wa.me/6285777994035" target="_blank" rel="noreferrer">
+              Diskusi via WhatsApp
+            </a>
           </div>
-        </article>
-        <article class="floating-profile ayu">
-          <img src="assets/ayu.png" alt="Avatar pixel art Ayu Lestari" />
-          <div>
-            <span>Back-End</span>
-            <strong>Ayu Lestari</strong>
+
+          <dl class="hero-spec-strip" aria-label="Ringkasan fokus pengembangan">
+            <div>
+              <dt>FOKUS</dt>
+              <dd>Web &amp; Mobile App</dd>
+            </div>
+            <div>
+              <dt>WILAYAH</dt>
+              <dd>Kabupaten OKI</dd>
+            </div>
+            <div>
+              <dt>PROYEK AKTIF</dt>
+              <dd>3 Aplikasi Digital</dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="hero-chassis reveal" aria-label="Unit pengembang AYUDHA">
+          <div class="chassis-top-bar" aria-hidden="true">
+            <span>UNIT ROSTER // 02</span>
+            <span class="hatch-strip"></span>
           </div>
-        </article>
+
+          <div class="chassis-emblem" aria-hidden="true">
+            <div class="chassis-scale-rail">
+              <span>01</span>
+              <i class="scale-ticks"></i>
+              <span>05</span>
+            </div>
+            <div class="chassis-reticle-wrap">
+              <svg viewBox="0 0 120 120" width="102" height="102" focusable="false">
+                <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4" opacity="0.45" />
+                <circle cx="60" cy="60" r="42" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="16 6" opacity="0.85" />
+                <polygon points="60,26 89,43 89,77 60,94 31,77 31,43" fill="none" stroke="var(--accent-on-dark)" stroke-width="1.25" opacity="0.85" />
+                <line x1="60" y1="2" x2="60" y2="16" stroke="currentColor" stroke-width="1.5" />
+                <line x1="60" y1="104" x2="60" y2="118" stroke="currentColor" stroke-width="1.5" />
+                <line x1="2" y1="60" x2="16" y2="60" stroke="currentColor" stroke-width="1.5" />
+                <line x1="104" y1="60" x2="118" y2="60" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+              <img src="assets/logo-ayudha.svg" alt="" class="chassis-logo-core" width="34" height="34" />
+            </div>
+            <div class="chassis-trace-rail">
+              <svg viewBox="0 0 36 104" width="36" height="104" focusable="false">
+                <path d="M18 0 V26 L6 38 V76 L18 88 V104" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.65" />
+                <rect x="3" y="48" width="6" height="16" fill="var(--accent-on-dark)" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="unit-cards">
+            <a class="unit-mini" href="#unit-yudha" data-select-unit="yudha">
+              <div class="unit-mini-avatar">
+                <img src="assets/yudha.png" alt="Avatar pixel art Ades Yudhatama" width="60" height="60" />
+              </div>
+              <div class="unit-mini-info">
+                <span class="unit-tag">UNIT-01 // FRONT-END</span>
+                <strong>Ades Yudhatama</strong>
+                <small>UI/UX &amp; App Design</small>
+              </div>
+            </a>
+
+            <a class="unit-mini" href="#unit-ayu" data-select-unit="ayu">
+              <div class="unit-mini-avatar">
+                <img src="assets/ayu.png" alt="Avatar pixel art Ayu Lestari" width="60" height="60" />
+              </div>
+              <div class="unit-mini-info">
+                <span class="unit-tag">UNIT-02 // BACK-END</span>
+                <strong>Ayu Lestari</strong>
+                <small>Database &amp; System Logic</small>
+              </div>
+            </a>
+          </div>
+
+          <div class="chassis-foot" aria-hidden="true">
+            <span>01 02 03 04 05</span>
+            <span>AYUDHA.CHASSIS</span>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <section id="team" class="team section-shell" aria-labelledby="team-title">
-      <div class="section-heading reveal">
-        <p class="eyebrow">Developer</p>
-        <h2 id="team-title">Profil Tim</h2>
+    <!-- 02 / TEAM: INTERACTIVE UNIT DOSSIER -->
+    <div class="section-seam" aria-hidden="true">
+      <span class="seam-plate">SEC.01 // UNIT-DOSSIER</span>
+      <span class="seam-line"></span>
+      <span class="seam-notch"></span>
+    </div>
+    <section id="team" class="section-wrap team-section" aria-labelledby="team-title">
+      <div class="section-bar reveal">
+        <div class="section-title-group">
+          <span class="section-index">01 // DEVELOPER</span>
+          <h2 id="team-title">Profil Tim</h2>
+        </div>
+
+        <div class="unit-switcher" role="tablist" aria-label="Filter tampilan profil developer">
+          <button type="button" role="tab" class="switch-btn is-active" id="tab-all" aria-selected="true" data-unit-filter="all">
+            Semua Unit
+          </button>
+          <button type="button" role="tab" class="switch-btn" id="tab-yudha" aria-selected="false" data-unit-filter="yudha">
+            01 Ades Yudhatama
+          </button>
+          <button type="button" role="tab" class="switch-btn" id="tab-ayu" aria-selected="false" data-unit-filter="ayu">
+            02 Ayu Lestari
+          </button>
+        </div>
       </div>
 
-      <div class="profile-grid">
-        <article class="profile-card profile-card--yudha reveal">
-          <div class="profile-header">
-            <div class="avatar-frame">
-              <img src="assets/yudha.png" alt="Ades Yudhatama" />
+      <div class="dossier-grid" id="dossier-grid">
+        <!-- UNIT 01: ADES YUDHATAMA -->
+        <article class="dossier-plate reveal" id="unit-yudha" data-unit="yudha">
+          <div class="dossier-stage">
+            <div class="stage-bg-decor" aria-hidden="true">
+              <span class="stage-watermark">01</span>
+              <svg class="stage-lines" viewBox="0 0 480 220" preserveAspectRatio="none" focusable="false">
+                <path d="M0 36 H140 L172 68 H480" fill="none" stroke="currentColor" stroke-width="1" />
+                <path d="M0 184 H260 L292 152 H480" fill="none" stroke="currentColor" stroke-width="1" />
+              </svg>
             </div>
-            <div class="profile-title">
-              <span class="role-chip">
-                <span class="material-symbols-rounded" aria-hidden="true">code_blocks</span>
-                Front-End
-              </span>
+
+            <div class="stage-portrait-wrap">
+              <img
+                src="assets/profil-ades.png"
+                alt="Foto profil Ades Yudhatama, S.Kom"
+                class="stage-portrait stage-portrait--ades"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+
+            <div class="stage-identity">
+              <div class="stage-top-meta">
+                <span class="unit-code-badge">UNIT-01</span>
+                <span class="role-code">FRONT-END // UI/UX</span>
+              </div>
               <h3>ADES YUDHATAMA, S.Kom</h3>
-              <p>Developer antarmuka, UI/UX, dan pengalaman aplikasi digital.</p>
+              <p class="stage-tagline">Developer antarmuka, UI/UX, dan pengalaman aplikasi digital.</p>
+              <span class="stage-org">ASN Bagian Organisasi Setda Kab. OKI</span>
             </div>
           </div>
 
-          <form class="profile-form" aria-label="Profil Ades Yudhatama">
-            <label class="profile-field profile-field--wide">
-              <span>
-                <span class="material-symbols-rounded" aria-hidden="true">notes</span>
-                Deskripsi Singkat
-              </span>
-              <textarea
-                readonly>Front-end developer yang fokus membangun tampilan aplikasi layanan publik yang rapi, responsif, mudah dipahami, dan nyaman digunakan.</textarea>
-            </label>
+          <div class="dossier-body">
+            <p class="dossier-bio">
+              Front-end developer yang fokus membangun tampilan aplikasi layanan publik yang rapi, responsif, mudah dipahami, dan nyaman digunakan.
+            </p>
 
-            <label class="profile-field">
-              <span>
-                <span class="material-symbols-rounded" aria-hidden="true">school</span>
-                Riwayat Pendidikan
-              </span>
-              <textarea readonly>S1 Teknik Informatika, Universitas Sriwijaya</textarea>
-            </label>
+            <dl class="spec-grid">
+              <div class="spec-cell">
+                <dt>Pendidikan</dt>
+                <dd>S1 Teknik Informatika, Universitas Sriwijaya</dd>
+              </div>
+              <div class="spec-cell">
+                <dt>Peran Development</dt>
+                <dd>Front-End Developer, UI/UX Designer, App Designer</dd>
+              </div>
+            </dl>
 
-            <label class="profile-field">
-              <span>
-                <span class="material-symbols-rounded" aria-hidden="true">developer_mode</span>
-                Role Development
-              </span>
-              <textarea readonly>Front-End Developer, UI/UX Designer, App Designer</textarea>
-            </label>
-
-            <label class="profile-field profile-field--wide">
-              <span>
-                <span class="material-symbols-rounded" aria-hidden="true">work</span>
-                Bekerja Di
-              </span>
-              <textarea readonly>ASN Bagian Organisasi Sekretariat Daerah Kabupaten OKI</textarea>
-            </label>
-          </form>
-
-          <div class="profile-skills">
-            <div class="profile-skills-header">
-              <span class="profile-skills-label">
-                <span class="material-symbols-rounded" aria-hidden="true">bar_chart</span>
-                Skill Matrix
-              </span>
-              <div class="skill-score" style="--value: 88">
-                <span>88%</span>
+            <div class="skill-panel">
+              <div class="skill-panel-head">
+                <span class="skill-head-label">SKILL TELEMETRY</span>
+                <strong class="skill-avg-chip">AVG 88%</strong>
+              </div>
+              <div class="skill-bars">
+                <div class="skill-item" style="--pct: 80%">
+                  <div class="skill-meta">
+                    <span>Front-End Developer</span>
+                    <b>80%</b>
+                  </div>
+                  <div class="skill-meter" aria-hidden="true"><i></i></div>
+                </div>
+                <div class="skill-item" style="--pct: 90%">
+                  <div class="skill-meta">
+                    <span>UI/UX Design</span>
+                    <b>90%</b>
+                  </div>
+                  <div class="skill-meter" aria-hidden="true"><i></i></div>
+                </div>
+                <div class="skill-item" style="--pct: 95%">
+                  <div class="skill-meta">
+                    <span>App Design</span>
+                    <b>95%</b>
+                  </div>
+                  <div class="skill-meter" aria-hidden="true"><i></i></div>
+                </div>
               </div>
             </div>
-            <div class="skill-list">
-              <div class="skill" style="--value: 80; --delay: 0ms">
-                <span class="skill-icon material-symbols-rounded" aria-hidden="true">code_blocks</span>
-                <div class="skill-copy">
-                  <span>Front-End Developer</span>
-                  <div class="skill-track" aria-hidden="true"><i></i></div>
-                </div>
-                <strong>80%</strong>
-              </div>
-              <div class="skill" style="--value: 90; --delay: 140ms">
-                <span class="skill-icon material-symbols-rounded" aria-hidden="true">design_services</span>
-                <div class="skill-copy">
-                  <span>UI/UX Design</span>
-                  <div class="skill-track" aria-hidden="true"><i></i></div>
-                </div>
-                <strong>90%</strong>
-              </div>
-              <div class="skill" style="--value: 95; --delay: 280ms">
-                <span class="skill-icon material-symbols-rounded" aria-hidden="true">phone_iphone</span>
-                <div class="skill-copy">
-                  <span>App Design</span>
-                  <div class="skill-track" aria-hidden="true"><i></i></div>
-                </div>
-                <strong>95%</strong>
-              </div>
+
+            <div class="dossier-footer">
+              <a class="dossier-link" href="https://github.com/adesyudhatama" target="_blank" rel="noreferrer">
+                <span>github.com/adesyudhatama</span>
+                <span class="link-code" aria-hidden="true">GITHUB</span>
+              </a>
             </div>
           </div>
-
-          <a class="github-link" href="https://github.com/adesyudhatama" target="_blank" rel="noreferrer">
-            <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
-            github.com/adesyudhatama
-          </a>
         </article>
 
-        <article class="profile-card profile-card--ayu reveal">
-          <div class="profile-header">
-            <div class="avatar-frame">
-              <img src="assets/ayu.png" alt="Ayu Lestari" />
+        <!-- UNIT 02: AYU LESTARI -->
+        <article class="dossier-plate reveal" id="unit-ayu" data-unit="ayu">
+          <div class="dossier-stage">
+            <div class="stage-bg-decor" aria-hidden="true">
+              <span class="stage-watermark">02</span>
+              <svg class="stage-lines" viewBox="0 0 480 220" preserveAspectRatio="none" focusable="false">
+                <path d="M0 36 H140 L172 68 H480" fill="none" stroke="currentColor" stroke-width="1" />
+                <path d="M0 184 H260 L292 152 H480" fill="none" stroke="currentColor" stroke-width="1" />
+              </svg>
             </div>
-            <div class="profile-title">
-              <span class="role-chip">
-                <span class="material-symbols-rounded" aria-hidden="true">database</span>
-                Back-End
-              </span>
+
+            <div class="stage-portrait-wrap">
+              <img
+                src="assets/profil-ayu.png"
+                alt="Foto profil Ayu Lestari, S.Kom"
+                class="stage-portrait stage-portrait--ayu"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+
+            <div class="stage-identity">
+              <div class="stage-top-meta">
+                <span class="unit-code-badge">UNIT-02</span>
+                <span class="role-code">BACK-END // DATABASE</span>
+              </div>
               <h3>AYU LESTARI, S.Kom</h3>
-              <p>Developer sistem, basis data, dan alur aplikasi.</p>
+              <p class="stage-tagline">Developer sistem, basis data, dan alur aplikasi.</p>
+              <span class="stage-org">ASN Bagian Hukum Setda Kab. OKI</span>
             </div>
           </div>
 
-          <form class="profile-form" aria-label="Profil Ayu Lestari">
-            <label class="profile-field profile-field--wide">
-              <span>
-                <span class="material-symbols-rounded" aria-hidden="true">notes</span>
-                Deskripsi Singkat
-              </span>
-              <textarea
-                readonly>Back-end developer yang fokus pada struktur data, logika aplikasi, integrasi layanan, dan sistem yang stabil.</textarea>
-            </label>
+          <div class="dossier-body">
+            <p class="dossier-bio">
+              Back-end developer yang fokus pada struktur data, logika aplikasi, integrasi layanan, dan sistem yang stabil.
+            </p>
 
-            <label class="profile-field">
-              <span>
-                <span class="material-symbols-rounded" aria-hidden="true">school</span>
-                Riwayat Pendidikan
-              </span>
-              <textarea readonly>S1 Teknik Informatika, Universitas Sriwijaya</textarea>
-            </label>
+            <dl class="spec-grid">
+              <div class="spec-cell">
+                <dt>Pendidikan</dt>
+                <dd>S1 Teknik Informatika, Universitas Sriwijaya</dd>
+              </div>
+              <div class="spec-cell">
+                <dt>Peran Development</dt>
+                <dd>Back-End Developer, Database Designer, App Designer</dd>
+              </div>
+            </dl>
 
-            <label class="profile-field">
-              <span>
-                <span class="material-symbols-rounded" aria-hidden="true">developer_mode</span>
-                Role Development
-              </span>
-              <textarea readonly>Back-End Developer, Database Designer, App Designer</textarea>
-            </label>
-
-            <label class="profile-field profile-field--wide">
-              <span>
-                <span class="material-symbols-rounded" aria-hidden="true">work</span>
-                Bekerja Di
-              </span>
-              <textarea readonly>ASN Bagian Hukum Sekretariat Daerah Kabupaten OKI</textarea>
-            </label>
-          </form>
-
-          <div class="profile-skills">
-            <div class="profile-skills-header">
-              <span class="profile-skills-label">
-                <span class="material-symbols-rounded" aria-hidden="true">bar_chart</span>
-                Skill Matrix
-              </span>
-              <div class="skill-score" style="--value: 88">
-                <span>88%</span>
+            <div class="skill-panel">
+              <div class="skill-panel-head">
+                <span class="skill-head-label">SKILL TELEMETRY</span>
+                <strong class="skill-avg-chip">AVG 88%</strong>
+              </div>
+              <div class="skill-bars">
+                <div class="skill-item" style="--pct: 90%">
+                  <div class="skill-meta">
+                    <span>Database Designer</span>
+                    <b>90%</b>
+                  </div>
+                  <div class="skill-meter" aria-hidden="true"><i></i></div>
+                </div>
+                <div class="skill-item" style="--pct: 80%">
+                  <div class="skill-meta">
+                    <span>App Design</span>
+                    <b>80%</b>
+                  </div>
+                  <div class="skill-meter" aria-hidden="true"><i></i></div>
+                </div>
+                <div class="skill-item" style="--pct: 95%">
+                  <div class="skill-meta">
+                    <span>Back-End Developer</span>
+                    <b>95%</b>
+                  </div>
+                  <div class="skill-meter" aria-hidden="true"><i></i></div>
+                </div>
               </div>
             </div>
-            <div class="skill-list">
-              <div class="skill" style="--value: 90; --delay: 0ms">
-                <span class="skill-icon material-symbols-rounded" aria-hidden="true">database</span>
-                <div class="skill-copy">
-                  <span>Database Designer</span>
-                  <div class="skill-track" aria-hidden="true"><i></i></div>
-                </div>
-                <strong>90%</strong>
-              </div>
-              <div class="skill" style="--value: 80; --delay: 140ms">
-                <span class="skill-icon material-symbols-rounded" aria-hidden="true">apps</span>
-                <div class="skill-copy">
-                  <span>App Design</span>
-                  <div class="skill-track" aria-hidden="true"><i></i></div>
-                </div>
-                <strong>80%</strong>
-              </div>
-              <div class="skill" style="--value: 95; --delay: 280ms">
-                <span class="skill-icon material-symbols-rounded" aria-hidden="true">dns</span>
-                <div class="skill-copy">
-                  <span>Back-End Developer</span>
-                  <div class="skill-track" aria-hidden="true"><i></i></div>
-                </div>
-                <strong>95%</strong>
-              </div>
+
+            <div class="dossier-footer">
+              <a class="dossier-link" href="https://github.com/ayulestari10" target="_blank" rel="noreferrer">
+                <span>github.com/ayulestari10</span>
+                <span class="link-code" aria-hidden="true">GITHUB</span>
+              </a>
             </div>
           </div>
-
-          <a class="github-link" href="https://github.com/ayulestari10" target="_blank" rel="noreferrer">
-            <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
-            github.com/ayulestari10
-          </a>
         </article>
       </div>
     </section>
 
-    <section id="tools" class="tools section-shell" aria-labelledby="tools-title">
-      <div class="section-heading reveal">
-        <p class="eyebrow">Tech Stack</p>
-        <h2 id="tools-title">Framework & Tools</h2>
-      </div>
+    <!-- 03 / TECH STACK: DARK OBSIDIAN CHASSIS BAND -->
+    <section id="tools" class="section-wrap tools-section" aria-labelledby="tools-title">
+      <div class="chassis-band reveal">
+        <div class="chassis-band-head">
+          <div class="section-title-group">
+            <span class="section-index">02 // TECH STACK</span>
+            <h2 id="tools-title">Framework &amp; Tools</h2>
+          </div>
+          <p class="chassis-note">Perangkat utama untuk membangun antarmuka, logika layanan, dan basis data produksi.</p>
+        </div>
 
-      <div class="tools-grid reveal">
-        <div class="tool-card">
-          <div class="tool-icon">
-            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/codeigniter/codeigniter-plain.svg"
-              alt="CodeIgniter" />
+        <div class="stack-groups">
+          <div class="stack-group">
+            <div class="stack-group-label">
+              <span>LAYER-A</span>
+              <strong>Antarmuka &amp; Desain</strong>
+            </div>
+            <div class="stack-row">
+              <div class="stack-chip">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flutter/flutter-original.svg" alt="" width="28" height="28" />
+                <span>Flutter</span>
+              </div>
+              <div class="stack-chip">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" alt="" width="28" height="28" />
+                <span>JavaScript</span>
+              </div>
+              <div class="stack-chip">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg" alt="" width="28" height="28" />
+                <span>Figma</span>
+              </div>
+              <div class="stack-chip">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bootstrap/bootstrap-original.svg" alt="" width="28" height="28" />
+                <span>Bootstrap</span>
+              </div>
+              <div class="stack-chip">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg" alt="" width="28" height="28" />
+                <span>Tailwind CSS</span>
+              </div>
+            </div>
           </div>
-          <span>CodeIgniter</span>
-        </div>
-        <div class="tool-card">
-          <div class="tool-icon">
-            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flutter/flutter-original.svg"
-              alt="Flutter" />
-          </div>
-          <span>Flutter</span>
-        </div>
-        <div class="tool-card">
-          <div class="tool-icon">
-            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg" alt="MySQL" />
-          </div>
-          <span>MySQL</span>
-        </div>
-        <div class="tool-card">
-          <div class="tool-icon">
-            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg" alt="PHP" />
-          </div>
-          <span>PHP</span>
-        </div>
-        <div class="tool-card">
-          <div class="tool-icon">
-            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg"
-              alt="JavaScript" />
-          </div>
-          <span>JavaScript</span>
-        </div>
-        <div class="tool-card">
-          <div class="tool-icon">
-            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg" alt="Figma" />
-          </div>
-          <span>Figma</span>
-        </div>
-        <div class="tool-card">
-          <div class="tool-icon">
-            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bootstrap/bootstrap-original.svg" alt="Bootstrap" />
-          </div>
-          <span>Bootstrap</span>
-        </div>
-        <div class="tool-card">
-          <div class="tool-icon">
-            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg" alt="Tailwind CSS" />
-          </div>
-          <span>Tailwind CSS</span>
-        </div>
-      </div>
-    </section>
 
-    <section id="projects" class="projects section-shell" aria-labelledby="projects-title">
-      <div class="section-heading reveal">
-        <p class="eyebrow">Portfolio</p>
-        <h2 id="projects-title">Project Digital</h2>
-      </div>
-
-      <div class="project-grid">
-        <a class="project-card reveal" href="https://siputri.kaboki.go.id" target="_blank" rel="noreferrer">
-          <span class="project-icon">
-            <img src="assets/project-siputri.svg" alt="Ikon aplikasi SIPUTRI" />
-          </span>
-          <span class="project-kicker">Pelayanan Publik</span>
-          <h3>SIPUTRI</h3>
-          <p>Sistem Informasi Pelayanan Publik Terintegrasi Kabupaten Ogan Komering Ilir</p>
-          <span class="project-url">
-            siputri.kaboki.go.id
-            <span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span>
-          </span>
-        </a>
-
-        <a class="project-card reveal" href="https://maturity.kaboki.go.id" target="_blank" rel="noreferrer">
-          <span class="project-icon">
-            <img src="assets/project-maturity.svg" alt="Ikon aplikasi Maturity" />
-          </span>
-          <span class="project-kicker">Assessment</span>
-          <h3>Maturity</h3>
-          <p>Penilaian Kematangan Perangkat Daerah Kabupaten Ogan Komering Ilir</p>
-          <span class="project-url">
-            maturity.kaboki.go.id
-            <span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span>
-          </span>
-        </a>
-
-        <a class="project-card reveal" href="https://jdih.kaboki.go.id" target="_blank" rel="noreferrer">
-          <span class="project-icon">
-            <img src="assets/project-jdih.svg" alt="Ikon aplikasi JDIH" />
-          </span>
-          <span class="project-kicker">Dokumentasi Hukum</span>
-          <h3>JDIH OKI</h3>
-          <p>Jaringan Dokumentasi dan informasi Hukum Kabupaten Ogan Komering Ilir</p>
-          <span class="project-url">
-            jdih.kaboki.go.id
-            <span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span>
-          </span>
-        </a>
-
-        <a class="project-card reveal" href="https://organisasi.kaboki.go.id" target="_blank" rel="noreferrer">
-          <span class="project-icon">
-            <img src="assets/project-organisasi.svg" alt="Ikon aplikasi Organisasi" />
-          </span>
-          <span class="project-kicker">Kelembagaan</span>
-          <h3>Organisasi</h3>
-          <p>Website Resmi Bagian Organisasi Sekretariat Daerah Kabupaten Ogan Komering Ilir</p>
-          <span class="project-url">
-            organisasi.kaboki.go.id
-            <span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span>
-          </span>
-        </a>
+          <div class="stack-group">
+            <div class="stack-group-label">
+              <span>LAYER-B</span>
+              <strong>Server &amp; Basis Data</strong>
+            </div>
+            <div class="stack-row">
+              <div class="stack-chip">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/codeigniter/codeigniter-plain.svg" alt="" width="28" height="28" />
+                <span>CodeIgniter</span>
+              </div>
+              <div class="stack-chip">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg" alt="" width="28" height="28" />
+                <span>PHP</span>
+              </div>
+              <div class="stack-chip">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg" alt="" width="28" height="28" />
+                <span>MySQL</span>
+              </div>
+              <div class="stack-chip">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/rust/rust-original.svg" alt="" width="28" height="28" class="stack-icon-light" />
+                <span>Rust</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="achievements" class="achievements section-shell" aria-labelledby="achievements-title">
-      <div class="section-heading reveal">
-        <p class="eyebrow">Performance</p>
-        <h2 id="achievements-title">Capaian Kinerja</h2>
+    <!-- 04 / PROJECTS: ASYMMETRIC FLAGSHIP + 3-COLUMN SPEC ROW -->
+    <div class="section-seam" aria-hidden="true">
+      <span class="seam-plate">SEC.03 // DEPLOYED-SYSTEMS</span>
+      <span class="seam-line"></span>
+      <span class="seam-notch"></span>
+    </div>
+    <section id="projects" class="section-wrap projects-section" aria-labelledby="projects-title">
+      <div class="section-bar reveal">
+        <div class="section-title-group">
+          <span class="section-index">03 // PORTFOLIO</span>
+          <h2 id="projects-title">Project Digital</h2>
+        </div>
+        <span class="section-meta-code">KAB. OGAN KOMERING ILIR</span>
       </div>
-      <div class="achievement-grid" style="margin-bottom: 20px;">
-        <article class="achievement-card reveal">
-          <div class="achievement-icon">
-            <span class="material-symbols-rounded" aria-hidden="true">workspace_premium</span>
+
+      <!-- Flagship Project: JDIH Kabupaten Ogan Komering Ilir -->
+      <a class="project-flagship reveal" href="https://jdih.kaboki.go.id" target="_blank" rel="noreferrer">
+        <div class="flagship-media">
+          <div class="module-bg-decor" aria-hidden="true">
+            <span class="module-watermark">01</span>
+            <svg class="module-lines" viewBox="0 0 320 260" preserveAspectRatio="none" focusable="false">
+              <path d="M0 44 H92 L120 72 H320" fill="none" stroke="currentColor" stroke-width="1" />
+              <path d="M0 212 H188 L216 184 H320" fill="none" stroke="currentColor" stroke-width="1" />
+            </svg>
           </div>
-          <div class="achievement-content">
-            <span class="achievement-kicker">JDIH</span>
+          <div class="flagship-media-top">
+            <span class="unit-code-badge">PRJ-01</span>
+            <span class="project-serial">FLAGSHIP</span>
+          </div>
+          <div class="flagship-emblem-center">
+            <div class="flagship-icon-box flagship-icon-box--light">
+              <img src="assets/JDIH.svg" alt="Logo JDIH Kabupaten Ogan Komering Ilir" width="76" height="76" />
+            </div>
+          </div>
+          <div class="flagship-media-foot" aria-hidden="true">
+            <span>KAB. OKI // HUKUM</span>
+            <span class="hatch-strip"></span>
+          </div>
+        </div>
+
+        <div class="flagship-body">
+          <div class="flagship-meta-row">
+            <span class="project-cat">DOKUMENTASI HUKUM</span>
+            <span class="module-spec-code">SYS.JDIH</span>
+          </div>
+          <h3>JDIH Kabupaten Ogan Komering Ilir</h3>
+          <p>Jaringan Dokumentasi dan Informasi Hukum Kabupaten Ogan Komering Ilir untuk akses produk hukum daerah yang terstruktur, cepat, dan terpercaya.</p>
+          <span class="project-action-url">
+            <span class="url-text">jdih.kaboki.go.id</span>
+            <span class="action-tag">Buka Aplikasi</span>
+          </span>
+        </div>
+      </a>
+
+      <!-- Supporting Projects: NEXUS & AIU -->
+      <div class="project-subgrid">
+        <a class="project-plate reveal" href="https://jdih.kaboki.go.id/Nexus" target="_blank" rel="noreferrer">
+          <div class="project-plate-stage">
+            <div class="module-bg-decor" aria-hidden="true">
+              <span class="module-watermark">02</span>
+              <svg class="module-lines" viewBox="0 0 460 150" preserveAspectRatio="none" focusable="false">
+                <path d="M0 118 H268 L296 90 H460" fill="none" stroke="currentColor" stroke-width="1" />
+              </svg>
+            </div>
+            <div class="project-plate-top">
+              <span class="unit-code-badge">PRJ-02</span>
+              <span class="role-code">REGULASI DAERAH</span>
+            </div>
+            <div class="project-stage-head">
+              <div class="project-emblem project-emblem--dark">
+                <img src="assets/NEXUS.svg" alt="Logo NEXUS" width="48" height="48" />
+              </div>
+              <div class="project-stage-title">
+                <h3>NEXUS</h3>
+                <span>Pembentukan Peraturan Perundang-Undangan</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="project-plate-body">
+            <p>Platform pendukung alur penyusunan, harmonisasi, dan pemantauan rancangan peraturan perundang-undangan secara terintegrasi.</p>
+            <span class="project-action-url">
+              <span class="url-text">jdih.kaboki.go.id/Nexus</span>
+              <span class="action-tag action-tag--outline">Buka Aplikasi</span>
+            </span>
+          </div>
+        </a>
+
+        <a class="project-plate reveal" href="https://jdih.kaboki.go.id" target="_blank" rel="noreferrer">
+          <div class="project-plate-stage">
+            <div class="module-bg-decor" aria-hidden="true">
+              <span class="module-watermark">03</span>
+              <svg class="module-lines" viewBox="0 0 460 150" preserveAspectRatio="none" focusable="false">
+                <path d="M0 118 H268 L296 90 H460" fill="none" stroke="currentColor" stroke-width="1" />
+              </svg>
+            </div>
+            <div class="project-plate-top">
+              <span class="unit-code-badge">PRJ-03</span>
+              <span class="role-code">ASISTEN HUKUM</span>
+            </div>
+            <div class="project-stage-head">
+              <div class="project-emblem project-emblem--dark">
+                <img src="assets/AIU.svg" alt="Logo AIU" width="48" height="48" />
+              </div>
+              <div class="project-stage-title">
+                <h3>AIU</h3>
+                <span>Asisten Cerdas Dokumen Hukum</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="project-plate-body">
+            <p>Asisten cerdas untuk membantu penelusuran, pemahaman isi, dan referensi cepat terhadap dokumen produk hukum daerah.</p>
+            <span class="project-action-url">
+              <span class="url-text">jdih.kaboki.go.id</span>
+              <span class="action-tag action-tag--outline">Buka Aplikasi</span>
+            </span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 05 / ACHIEVEMENTS: SCOREBOARD DOSSIER ROWS -->
+    <div class="section-seam" aria-hidden="true">
+      <span class="seam-plate">SEC.04 // AUDIT-RECORD</span>
+      <span class="seam-line"></span>
+      <span class="seam-notch"></span>
+    </div>
+    <section id="achievements" class="section-wrap achievements-section" aria-labelledby="achievements-title">
+      <div class="section-bar reveal">
+        <div class="section-title-group">
+          <span class="section-index">04 // PERFORMANCE</span>
+          <h2 id="achievements-title">Capaian Kinerja</h2>
+        </div>
+        <span class="section-meta-code">PREDIKAT ISTIMEWA</span>
+      </div>
+
+      <div class="achievement-stack">
+        <article class="achievement-row reveal">
+          <div class="score-block score-block--peak">
+            <span class="score-year">2025</span>
+            <strong class="score-value">100</strong>
+            <span class="score-grade">NILAI AA</span>
+          </div>
+          <div class="achievement-info">
+            <span class="achievement-cat">JDIH KABUPATEN OKI</span>
             <h3>Pengelolaan JDIH Tahun 2025</h3>
             <p>
-              Capaian kinerja dalam Pengelolaan Jaringan Dokumentasi dan Informasi
-              Hukum Tahun 2025 dengan predikat Istimewa dan nilai sempurna 100 (AA) dan menjadi yang tertinggi se Provinsi Sumatera Selatan
+              Capaian kinerja dalam Pengelolaan Jaringan Dokumentasi dan Informasi Hukum Tahun 2025 dengan predikat Istimewa, nilai sempurna 100 (AA), dan menjadi yang tertinggi se-Provinsi Sumatera Selatan.
             </p>
           </div>
-          <a class="achievement-link" href="#" target="_blank" rel="noreferrer">
-            <span class="material-symbols-rounded" aria-hidden="true">description</span>
-            Lihat Dokumen
-            <span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span>
-          </a>
-        </article>
-      </div>
-      <div class="achievement-grid">
-        <article class="achievement-card reveal">
-          <div class="achievement-icon">
-            <span class="material-symbols-rounded" aria-hidden="true">workspace_premium</span>
+          <div class="achievement-cta">
+            <a class="btn btn-secondary" href="assets/dokumen-capaian-jdih-kabupaten-oki.html" target="_blank" rel="noreferrer">
+              Buka Dokumen
+            </a>
           </div>
-          <div class="achievement-content">
-            <span class="achievement-kicker">JDIH</span>
+        </article>
+
+        <article class="achievement-row reveal">
+          <div class="score-block">
+            <span class="score-year">2024</span>
+            <strong class="score-value">91</strong>
+            <span class="score-grade">NILAI AA</span>
+          </div>
+          <div class="achievement-info">
+            <span class="achievement-cat">JDIH KABUPATEN OKI</span>
             <h3>Pengelolaan JDIH Tahun 2024</h3>
             <p>
-              Capaian kinerja dalam Pengelolaan Jaringan Dokumentasi dan Informasi
-              Hukum Tahun 2024 dengan predikat Istimewa dengan nilai 91 (AA) dan menjadi yang tertinggi se Provinsi Sumatera Selatan
+              Capaian kinerja dalam Pengelolaan Jaringan Dokumentasi dan Informasi Hukum Tahun 2024 dengan predikat Istimewa, nilai 91 (AA), dan menjadi yang tertinggi se-Provinsi Sumatera Selatan.
             </p>
           </div>
-          <a class="achievement-link" href="https://bit.ly/PenilaianJDIH2024" target="_blank" rel="noreferrer">
-            <span class="material-symbols-rounded" aria-hidden="true">description</span>
-            Lihat Dokumen
-            <span class="material-symbols-rounded" aria-hidden="true">arrow_outward</span>
-          </a>
+          <div class="achievement-cta">
+            <a class="btn btn-secondary" href="https://bit.ly/PenilaianJDIH2024" target="_blank" rel="noreferrer">
+              Buka Dokumen
+            </a>
+          </div>
         </article>
       </div>
     </section>
 
-
-
-    <section id="contact" class="contact section-shell" aria-labelledby="contact-title">
-      <div class="contact-panel reveal">
-        <div class="contact-copy">
-          <p class="eyebrow">Contact Us</p>
-          <h2 id="contact-title">Punya ide?</h2>
+    <!-- 06 / CONTACT: COMMAND MODULE -->
+    <section id="contact" class="section-wrap contact-section" aria-labelledby="contact-title">
+      <div class="contact-chassis reveal">
+        <div class="contact-main">
+          <span class="section-index">05 // CONTACT</span>
+          <h2 id="contact-title">Punya ide aplikasi atau sistem layanan?</h2>
           <p>
-            Jika anda ingin membuat mobile app, web app, dashboard layanan,
-            atau sistem informasi yang modern dan mudah digunakan, hubungi
-            kami untuk mulai berdiskusi.
+            Jika Anda ingin membangun mobile app, web app, dashboard layanan, atau sistem informasi yang rapi dan mudah digunakan, hubungi kami untuk mulai berdiskusi.
           </p>
-          <div class="contact-services" aria-label="Layanan pengembangan">
-            <span>
-              <span class="material-symbols-rounded" aria-hidden="true">phone_iphone</span>
-              Mobile App
-            </span>
-            <span>
-              <span class="material-symbols-rounded" aria-hidden="true">language</span>
-              Web App
-            </span>
-          </div>
+          <ul class="service-specs" aria-label="Layanan pengembangan">
+            <li>Mobile App</li>
+            <li>Web App</li>
+            <li>Dashboard Layanan</li>
+            <li>Sistem Informasi</li>
+          </ul>
         </div>
 
-        <div class="contact-action" aria-label="Hubungi AYUDHA melalui WhatsApp">
-          <div class="contact-orbit" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
-            <div class="contact-icon">
-              <span class="material-symbols-rounded">chat</span>
+        <div class="contact-dock">
+          <div class="dock-header">
+            <div class="dock-wa-plate" aria-hidden="true">
+              <div class="dock-wa-inner">
+                <svg viewBox="0 0 32 32" width="28" height="28" fill="none" focusable="false">
+                  <path
+                    d="M11 4.5 H21 L27.5 11 V21 L21 27.5 H10.5 L4.5 28.5 L5.5 22.5 L4.5 21 V11 L11 4.5 Z"
+                    stroke="#f4f6f9"
+                    stroke-width="1.8"
+                    stroke-linejoin="miter"
+                  />
+                  <path
+                    d="M11.6 10.6 H14.1 L15.3 13.8 L13.7 15.2 C14.6 16.9 15.7 18 17.4 18.9 L18.8 17.3 L22 18.5 V21 L20.5 22.4 C16.2 22.3 10.2 16.3 10.1 12 L11.6 10.6 Z"
+                    fill="#ff5c9e"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div class="dock-header-copy">
+              <span class="dock-kicker">SALURAN LANGSUNG</span>
+              <strong>WhatsApp AYUDHA</strong>
             </div>
           </div>
-          <p>Konsultasi project via WhatsApp</p>
-          <a class="whatsapp-button" href="https://wa.me/6285777994035" target="_blank" rel="noreferrer"
-            aria-label="Hubungi lewat WhatsApp">
-            <span class="material-symbols-rounded" aria-hidden="true">chat</span>
-            Hubungi Kami
+          <p class="dock-note">Konsultasi kebutuhan proyek dan diskusi teknis langsung bersama tim.</p>
+          <a class="btn btn-primary btn-full" href="https://wa.me/6285777994035" target="_blank" rel="noreferrer">
+            Hubungi via WhatsApp
           </a>
         </div>
       </div>
     </section>
   </main>
-  <!-- 
-    <footer class="footer">
-      <p>&copy; Copyright AYUDHA</p>
-    </footer> -->
 
-  <nav class="mobile-nav" aria-label="Navigasi mobile">
-    <div class="mobile-nav-glow" aria-hidden="true"></div>
-    <a href="#team" class="mobile-nav-item">
-      <span class="mobile-nav-icon-wrap">
-        <span class="material-symbols-rounded" aria-hidden="true">groups</span>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo-ayudha.svg" alt="" width="24" height="24" />
+        <span>AYUDHA // Developer Profile</span>
+      </div>
+      <a class="footer-top-link" href="#top">Kembali ke atas</a>
+    </div>
+  </footer>
+
+  <nav class="mobile-dock" aria-label="Navigasi mobile">
+    <a href="#team" class="dock-item">
+      <span class="dock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" focusable="false">
+          <polygon points="9,4 14,4 16,6 16,10 14,12 9,12 7,10 7,6" />
+          <path d="M3 20 L6 15 H17 L20 20" />
+          <path d="M17 6 H20 L21 8 V11" />
+        </svg>
       </span>
-      <span class="mobile-nav-label">Team</span>
+      <span class="dock-label">Tim</span>
     </a>
-    <a href="#projects" class="mobile-nav-item">
-      <span class="mobile-nav-icon-wrap">
-        <span class="material-symbols-rounded" aria-hidden="true">dashboard</span>
+    <a href="#tools" class="dock-item">
+      <span class="dock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" focusable="false">
+          <polygon points="12,3 21,8 12,13 3,8" />
+          <polyline points="3,13 12,18 21,13" />
+          <polyline points="3,17 12,22 21,17" />
+        </svg>
       </span>
-      <span class="mobile-nav-label">Projects</span>
+      <span class="dock-label">Stack</span>
     </a>
-    <a href="#achievements" class="mobile-nav-item">
-      <span class="mobile-nav-icon-wrap">
-        <span class="material-symbols-rounded" aria-hidden="true">workspace_premium</span>
+    <a href="#projects" class="dock-item">
+      <span class="dock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" focusable="false">
+          <polygon points="3,4 11,4 11,11 3,11" />
+          <polygon points="14,4 21,4 21,11 14,11" />
+          <polygon points="3,14 11,14 11,21 3,21" />
+          <polygon points="14,14 19,14 21,16 21,21 14,21" />
+        </svg>
       </span>
-      <span class="mobile-nav-label">Capaian</span>
+      <span class="dock-label">Proyek</span>
     </a>
-    <a href="#contact" class="mobile-nav-item">
-      <span class="mobile-nav-icon-wrap">
-        <span class="material-symbols-rounded" aria-hidden="true">chat</span>
+    <a href="#achievements" class="dock-item">
+      <span class="dock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" focusable="false">
+          <polygon points="5,3 19,3 21,6 21,13 12,21 3,13 3,6" />
+          <polyline points="8.5,11.5 11,14 15.5,9" />
+        </svg>
       </span>
-      <span class="mobile-nav-label">Contact</span>
+      <span class="dock-label">Capaian</span>
+    </a>
+    <a href="#contact" class="dock-item">
+      <span class="dock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" focusable="false">
+          <polygon points="3,5 19,5 21,7 21,16 11,16 7,20 7,16 3,16" />
+          <line x1="7" y1="10" x2="16" y2="10" />
+          <line x1="7" y1="13" x2="12" y2="13" />
+        </svg>
+      </span>
+      <span class="dock-label">Kontak</span>
     </a>
   </nav>
 
