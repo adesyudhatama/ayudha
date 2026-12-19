@@ -356,18 +356,34 @@ h1, h2, h3, p, dl, dt, dd, ul {
     18px 100%,
     0 calc(100% - 18px)
   );
-  animation: coreLockIn 0.45s var(--ease-spring) forwards;
-  transition: transform 0.32s var(--ease), opacity 0.26s var(--ease), background-color 0.25s var(--ease);
+  will-change: transform, opacity;
+  animation: coreLockIn 0.42s var(--ease-spring) both;
+  transition: background-color 0.22s var(--ease);
 }
 
 .page-loader.is-locked .loader-core-shell {
   background: var(--loader-accent);
 }
 
+/* Override entrance forwards-fill with a smooth mechanical unlock-and-retract animation */
 .page-loader.is-unlocking .loader-core-shell,
 .page-loader.is-opening .loader-core-shell {
-  transform: scale(0.88);
-  opacity: 0;
+  animation: coreUnlockOut 0.34s cubic-bezier(0.55, 0, 0.2, 1) forwards;
+}
+
+@keyframes coreUnlockOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  25% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.035);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0) scale(0.82);
+  }
 }
 
 .loader-core {
