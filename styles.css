@@ -3690,3 +3690,1210 @@ main,
     align-items: center;
   }
 }
+
+
+/* ==========================================================================
+   WEBAR IRON MAN HOLOGRAM HUD & LAUNCH CONTROLS
+   ========================================================================== */
+
+.ar-launch-btn {
+  display: inline-flex;
+  padding: 1px;
+  min-height: 44px;
+  border: none;
+  background: var(--line-strong);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  transition: background-color 0.22s var(--ease);
+}
+
+.ar-launch-btn:hover {
+  background: #0ea5c6;
+}
+
+.ar-launch-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 12px;
+  background: var(--surface-recessed);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  transition: background-color 0.22s var(--ease), color 0.22s var(--ease);
+}
+
+.ar-launch-btn:hover .ar-launch-inner {
+  background: var(--chassis-bg);
+  color: #38e8ff;
+}
+
+@media (max-width: 520px) {
+  .ar-launch-text {
+    display: none;
+  }
+
+  .ar-launch-inner {
+    padding: 0 11px;
+  }
+}
+
+.btn-ar {
+  background: var(--chassis-bg);
+  color: #38e8ff;
+  border-color: #258aa3;
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 13px 100%, 0 calc(100% - 13px));
+}
+
+.btn-ar:hover {
+  background: #0c2633;
+  color: #7df2ff;
+  border-color: #38e8ff;
+}
+
+/* ── Fullscreen AR Camera Viewport ────────────────────────────────────────── */
+.ar-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: #050910;
+  color: #e8fbff;
+}
+
+.ar-modal[hidden] {
+  display: none !important;
+}
+
+.ar-viewport {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #0c1d2b 0%, #050910 72%);
+}
+
+.ar-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+/* Simulation Card Backdrop */
+.ar-sim-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 68px 16px 136px;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(56, 232, 255, 0.14), transparent 54%),
+    linear-gradient(180deg, #07111a 0%, #04080f 100%);
+}
+
+.ar-sim-stage[hidden] {
+  display: none;
+}
+
+.ar-sim-card-wrap {
+  width: clamp(92px, 24vw, 114px);
+  transform: perspective(900px) rotateX(4deg);
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.72));
+  transition: transform 0.5s var(--ease);
+}
+
+.ar-sim-card-wrap img {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 232, 255, 0.35);
+}
+
+/* HUD Viewfinder Frame */
+.ar-hud-chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.ar-scan-frame {
+  position: relative;
+  width: min(300px, 74vw);
+  aspect-ratio: 3 / 4;
+  max-height: 58dvh;
+  transition: opacity 0.3s var(--ease), transform 0.35s var(--ease);
+}
+
+.ar-viewport.is-locked .ar-scan-frame {
+  opacity: 0.2;
+  transform: scale(1.06);
+}
+
+.ar-corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-color: #38e8ff;
+  border-style: solid;
+  border-width: 0;
+}
+
+.ar-corner--tl { top: 0; left: 0; border-top-width: 2.5px; border-left-width: 2.5px; }
+.ar-corner--tr { top: 0; right: 0; border-top-width: 2.5px; border-right-width: 2.5px; }
+.ar-corner--bl { bottom: 0; left: 0; border-bottom-width: 2.5px; border-left-width: 2.5px; }
+.ar-corner--br { bottom: 0; right: 0; border-bottom-width: 2.5px; border-right-width: 2.5px; }
+
+.ar-scan-beam {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #38e8ff, #ff66a3, #38e8ff, transparent);
+  box-shadow: 0 0 12px rgba(56, 232, 255, 0.85);
+  animation: arLaserSweep 2.4s ease-in-out infinite;
+}
+
+.ar-viewport.is-locked .ar-scan-beam {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes arLaserSweep {
+  0%, 100% { top: 6%; opacity: 0.4; }
+  50% { top: 92%; opacity: 1; }
+}
+
+/* ── Iron Man J.A.R.V.I.S. Split-Wing Callout Hologram (Zero Card Overlap) ─ */
+.holo-anchor {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 34px);
+  z-index: 6;
+  width: min(440px, calc(100vw - 24px));
+  transform-origin: center center;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.holo-anchor[hidden] {
+  display: none !important;
+}
+
+.holo-split-stage {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 152px auto;
+  align-items: center;
+  gap: 0;
+}
+
+.holo-center-window {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.holo-callout-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.holo-callout-desktop {
+  display: none;
+}
+
+.holo-callout-mobile {
+  display: block;
+  width: 224px;
+  height: 152px;
+}
+
+/* Stage 1 (0ms -> 340ms): Animated Mecha Callout Lines shooting OUT from card */
+.holo-leader-line,
+.holo-leader-sub {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.holo-node,
+.holo-node-ring,
+.holo-target-corner {
+  opacity: 0;
+}
+
+.holo-anchor.is-active .holo-target-corner {
+  animation: holoNodeLock 0.22s var(--ease) forwards;
+}
+
+.holo-anchor.is-active .holo-node,
+.holo-anchor.is-active .holo-node-ring {
+  animation: holoNodeLock 0.24s var(--ease) 0.05s forwards;
+}
+
+.holo-anchor.is-active .holo-leader-line {
+  animation: holoDrawLine 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+.holo-anchor.is-active .holo-leader-sub {
+  animation: holoDrawLine 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+
+@keyframes holoNodeLock {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes holoDrawLine {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Stage 2 (320ms -> 720ms): Flanking 3D Holo-Wings materialize AFTER lines extend */
+.holo-wing {
+  opacity: 0;
+  pointer-events: auto;
+}
+
+.holo-anchor.is-active .holo-wing--left {
+  animation: holoWingLeftIn 0.44s var(--ease-spring) 0.32s forwards;
+}
+
+.holo-anchor.is-active .holo-wing--right {
+  animation: holoWingRightIn 0.44s var(--ease-spring) 0.38s forwards;
+}
+
+@keyframes holoWingLeftIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0) scale(0.94);
+    filter: brightness(1.5);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes holoWingRightIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0) scale(0.94);
+    filter: brightness(1.5);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Continuous 1px luminous holographic nested-chamfer shell */
+.holo-card-shell {
+  padding: 1.5px;
+  background: linear-gradient(135deg, #38e8ff 0%, rgba(56, 232, 255, 0.35) 50%, #ff66a3 100%);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  filter: drop-shadow(0 0 18px rgba(56, 232, 255, 0.22));
+}
+
+.holo-card {
+  position: relative;
+  padding: 11px 13px 11px;
+  background: linear-gradient(160deg, rgba(8, 28, 42, 0.92) 0%, rgba(5, 16, 26, 0.94) 100%);
+  clip-path: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+  overflow: hidden;
+}
+
+.holo-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20px;
+  width: 68px;
+  height: 2.5px;
+  background: #38e8ff;
+  z-index: 2;
+}
+
+.holo-scanlines {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(56, 232, 255, 0.045) 0 1px,
+    transparent 1px 4px
+  );
+  pointer-events: none;
+}
+
+.holo-card-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 7px;
+  margin-bottom: 9px;
+  border-bottom: 1px solid rgba(56, 232, 255, 0.25);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+}
+
+.holo-unit-tag {
+  padding: 3px 9px;
+  background: rgba(56, 232, 255, 0.16);
+  color: #8af4ff;
+  border-left: 2px solid #38e8ff;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.holo-signal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ff7ab0;
+  font-weight: 600;
+}
+
+.holo-sig-bars {
+  display: inline-block;
+  width: 14px;
+  height: 9px;
+  background: linear-gradient(90deg, #38e8ff 0 3px, transparent 3px 5px, #38e8ff 5px 8px, transparent 8px 10px, #ff66a3 10px 14px);
+}
+
+.holo-identity-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.holo-portrait-shell {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.holo-portrait-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: holoSpinCW 18s linear infinite;
+}
+
+@keyframes holoSpinCW {
+  to { transform: rotate(360deg); }
+}
+
+.holo-portrait-frame {
+  width: 72px;
+  height: 72px;
+  background: radial-gradient(circle at 50% 85%, rgba(56, 232, 255, 0.34), rgba(6, 20, 32, 0.96) 72%);
+  border: 1.5px solid rgba(56, 232, 255, 0.72);
+  box-shadow: inset 0 0 18px rgba(56, 232, 255, 0.28);
+  clip-path: polygon(16% 0, 84% 0, 100% 16%, 100% 84%, 84% 100%, 16% 100%, 0 84%, 0 16%);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.holo-portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 6%;
+  filter: drop-shadow(0 4px 12px rgba(56, 232, 255, 0.35));
+}
+
+.holo-identity-text {
+  min-width: 0;
+}
+
+.holo-role {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: #7df2ff;
+  margin-bottom: 3px;
+}
+
+.holo-identity-text h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2.2vw, 1.32rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #ffffff;
+  margin-bottom: 5px;
+}
+
+.holo-nip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #ff8ab9;
+  line-height: 1.3;
+  margin-bottom: 2px;
+}
+
+.holo-jabatan {
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: #c9f3fa;
+}
+
+.holo-meta-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.holo-meta-cell {
+  padding: 6px 8px;
+  background: rgba(56, 232, 255, 0.06);
+  border: 1px solid rgba(56, 232, 255, 0.24);
+}
+
+.holo-meta-cell span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  color: #7df2ff;
+  margin-bottom: 2px;
+}
+
+.holo-meta-cell strong {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.28;
+  color: #f0fcff;
+}
+
+.holo-skills {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 7px;
+}
+
+.holo-skill-row {
+  display: grid;
+  gap: 4px;
+}
+
+.holo-skill-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  line-height: 1.2;
+  color: #e8fbff;
+}
+
+.holo-skill-head b {
+  font-family: var(--font-mono);
+  color: #7df2ff;
+}
+
+.holo-skill-bar {
+  position: relative;
+  height: 6px;
+  background: rgba(56, 232, 255, 0.14);
+  overflow: hidden;
+}
+
+.holo-skill-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 12px,
+    rgba(6, 20, 32, 0.85) 12px 14px
+  );
+  pointer-events: none;
+}
+
+.holo-skill-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #38e8ff, #ff66a3);
+}
+
+.holo-links {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.holo-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #e8fbff;
+  background: rgba(56, 232, 255, 0.12);
+  border: 1px solid rgba(56, 232, 255, 0.55);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.holo-link-btn:hover {
+  background: #38e8ff;
+  color: #05111a;
+}
+
+.holo-link-btn--accent {
+  background: rgba(255, 102, 163, 0.22);
+  border-color: #ff66a3;
+}
+
+.holo-link-btn--accent:hover {
+  background: #ff66a3;
+  color: #0e1015;
+}
+
+/* ── Top & Bottom AR HUD Controls ─────────────────────────────────────────── */
+.ar-top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  padding: max(10px, env(safe-area-inset-top, 10px)) 12px 10px;
+  background: linear-gradient(180deg, rgba(5, 9, 16, 0.88) 0%, rgba(5, 9, 16, 0) 100%);
+  pointer-events: none;
+}
+
+.ar-top-chassis {
+  width: min(760px, 100%);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px 6px 12px;
+  background: rgba(7, 17, 27, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 232, 255, 0.34);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  pointer-events: auto;
+}
+
+.ar-status-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ar-status-copy {
+  min-width: 0;
+}
+
+.ar-status-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  background: #38e8ff;
+  box-shadow: 0 0 10px rgba(56, 232, 255, 0.75);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.ar-viewport.is-locked .ar-status-dot {
+  background: #ff66a3;
+  box-shadow: 0 0 10px rgba(255, 102, 163, 0.8);
+}
+
+.ar-status-group strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ar-status-group small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: #9ae8f5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ar-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  background: rgba(255, 102, 163, 0.14);
+  color: #ffd6e7;
+  border: 1px solid rgba(255, 102, 163, 0.55);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.ar-close-btn:hover {
+  background: #ff66a3;
+  border-color: #ff66a3;
+  color: #0e1015;
+}
+
+.ar-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  background: rgba(10, 24, 36, 0.9);
+  color: #dff8ff;
+  border: 1px solid rgba(56, 232, 255, 0.34);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.16s var(--ease);
+}
+
+.ar-ctrl-btn:active {
+  transform: scale(0.97);
+}
+
+.ar-ctrl-btn:hover {
+  border-color: #38e8ff;
+  background: rgba(56, 232, 255, 0.16);
+}
+
+.ar-ctrl-btn.is-active,
+.ar-ctrl-btn.is-accent {
+  background: linear-gradient(135deg, #38e8ff 0%, #7df2ff 100%);
+  color: #05111a;
+  border-color: #7df2ff;
+  font-weight: 700;
+  box-shadow: 0 0 16px rgba(56, 232, 255, 0.3);
+}
+
+.ar-ctrl-btn--sim.is-active {
+  background: linear-gradient(135deg, #ff66a3 0%, #ff8ab9 100%);
+  color: #0e1015;
+  border-color: #ff8ab9;
+  box-shadow: 0 0 16px rgba(255, 102, 163, 0.32);
+}
+
+.ar-ctrl-btn--capture {
+  background: linear-gradient(135deg, rgba(255, 102, 163, 0.24) 0%, rgba(56, 232, 255, 0.24) 100%);
+  border-color: #ff66a3;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.ar-ctrl-btn--capture:hover {
+  background: linear-gradient(135deg, #ff66a3 0%, #38e8ff 100%);
+  border-color: #ffffff;
+  color: #05111a;
+}
+
+/* Shutter Flash & Captured Photo Toast */
+.ar-shutter-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: radial-gradient(circle at 50% 50%, #ffffff 0%, #7df2ff 65%, #38e8ff 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ar-shutter-flash.is-flashing {
+  animation: arShutterFlash 0.32s ease-out forwards;
+}
+
+@keyframes arShutterFlash {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+.ar-capture-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 15;
+  width: min(440px, calc(100vw - 24px));
+  padding: 1.5px;
+  background: linear-gradient(135deg, #38e8ff 0%, #ff66a3 100%);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  animation: arToastIn 0.3s var(--ease-spring) forwards;
+}
+
+.ar-capture-toast[hidden] {
+  display: none;
+}
+
+@keyframes arToastIn {
+  from { opacity: 0; transform: translate(-50%, 12px) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.ar-capture-toast-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: rgba(6, 17, 27, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 13px 100%, 0 calc(100% - 13px));
+}
+
+.ar-capture-thumb {
+  width: 44px;
+  height: 54px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(56, 232, 255, 0.6);
+  background: #04080f;
+}
+
+.ar-capture-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.ar-capture-info strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ar-capture-info small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: #9ae8f5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ar-capture-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ar-toast-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 10px;
+  background: rgba(56, 232, 255, 0.14);
+  color: #e8fbff;
+  border: 1px solid rgba(56, 232, 255, 0.5);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+}
+
+.ar-toast-btn--primary {
+  background: #38e8ff;
+  color: #05111a;
+  border-color: #38e8ff;
+}
+
+.ar-toast-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 36px;
+  background: transparent;
+  color: #9ae8f5;
+  border: 1px solid rgba(56, 232, 255, 0.25);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.ar-toast-close:hover {
+  color: #ffffff;
+  border-color: #ff66a3;
+}
+
+.ar-unit-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 5px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1;
+  background: rgba(56, 232, 255, 0.16);
+  color: #7df2ff;
+  border: 1px solid rgba(56, 232, 255, 0.4);
+}
+
+.ar-ctrl-btn--sim.is-active .ar-unit-pill {
+  background: rgba(14, 16, 21, 0.22);
+  color: #0e1015;
+  border-color: rgba(14, 16, 21, 0.35);
+}
+
+/* Fallback Notice Modal */
+.ar-notice {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  z-index: 12;
+  width: min(420px, calc(100% - 24px));
+  padding: 1.5px;
+  background: linear-gradient(135deg, #38e8ff 0%, rgba(56, 232, 255, 0.35) 55%, #ff66a3 100%);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+}
+
+.ar-notice[hidden] {
+  display: none;
+}
+
+.ar-notice-inner {
+  padding: 20px 18px 18px;
+  background: rgba(7, 17, 27, 0.96);
+  clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+  text-align: center;
+}
+
+.ar-notice-tag {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #7df2ff;
+  background: rgba(56, 232, 255, 0.14);
+  border-left: 2px solid #38e8ff;
+}
+
+.ar-notice p {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #dff8ff;
+  margin-bottom: 16px;
+}
+
+.ar-notice-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ar-notice-actions .is-accent {
+  grid-column: 1 / -1;
+}
+
+/* Bottom Mecha Command Dock */
+.ar-bottom-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  padding: 8px 12px max(12px, env(safe-area-inset-bottom, 12px));
+  background: linear-gradient(0deg, rgba(5, 9, 16, 0.94) 0%, rgba(5, 9, 16, 0) 100%);
+  pointer-events: none;
+}
+
+.ar-dock-shell {
+  width: min(720px, 100%);
+  margin-inline: auto;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(56, 232, 255, 0.65) 0%, rgba(56, 232, 255, 0.2) 50%, rgba(255, 102, 163, 0.55) 100%);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  pointer-events: auto;
+}
+
+.ar-dock-chassis {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(7, 17, 27, 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 13px 100%, 0 calc(100% - 13px));
+}
+
+.ar-dock-chassis::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  width: 52px;
+  height: 2px;
+  background: #38e8ff;
+}
+
+.ar-mode-pills {
+  display: flex;
+  gap: 8px;
+}
+
+.ar-mode-pills .ar-ctrl-btn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ar-mode-pills .ar-ctrl-btn[hidden] {
+  display: none;
+}
+
+.ar-dock-sep {
+  display: block;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(56, 232, 255, 0.28), transparent);
+}
+
+.ar-sim-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Tablet Intermediate State (600px - 859px) */
+@media (min-width: 600px) {
+  .holo-anchor {
+    width: min(500px, calc(100vw - 32px));
+    top: calc(50% - 16px);
+  }
+
+  .holo-split-stage {
+    grid-template-rows: auto 184px auto;
+  }
+
+  .holo-callout-mobile {
+    width: 248px;
+    height: 184px;
+  }
+
+  .ar-sim-card-wrap {
+    width: 126px;
+  }
+
+  .holo-card {
+    padding: 15px 16px 14px;
+  }
+
+  .holo-portrait-shell {
+    width: 98px;
+    height: 98px;
+  }
+
+  .holo-portrait-frame {
+    width: 86px;
+    height: 86px;
+  }
+
+  .ar-dock-chassis {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+  }
+
+  .ar-mode-pills {
+    flex: 1 1 auto;
+  }
+
+  .ar-dock-sep {
+    width: 1px;
+    height: 28px;
+    background: rgba(56, 232, 255, 0.3);
+  }
+
+  .ar-sim-pills {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 8px;
+  }
+
+  .ar-capture-toast {
+    bottom: 84px;
+  }
+}
+
+/* Desktop Split-Wing State (>= 860px) */
+@media (min-width: 860px) {
+  .ar-sim-stage {
+    padding: 0;
+  }
+
+  .ar-sim-card-wrap {
+    width: 220px;
+  }
+
+  .holo-anchor {
+    top: 50%;
+    width: min(1140px, calc(100vw - 24px));
+  }
+
+  .holo-split-stage {
+    grid-template-columns: minmax(0, 360px) 380px minmax(0, 360px);
+    grid-template-rows: auto;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .holo-center-window {
+    width: 380px;
+    height: 370px;
+  }
+
+  .holo-callout-desktop {
+    display: block;
+    width: 380px;
+    height: 370px;
+  }
+
+  .holo-callout-mobile {
+    display: none;
+  }
+
+  .holo-card {
+    padding: 18px 18px 16px;
+  }
+
+  .holo-card-top {
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    font-size: 0.68rem;
+  }
+
+  .holo-identity-row {
+    gap: 14px;
+  }
+
+  .holo-portrait-shell {
+    width: 116px;
+    height: 116px;
+  }
+
+  .holo-portrait-frame {
+    width: 100px;
+    height: 100px;
+  }
+
+  .holo-meta-row {
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .holo-meta-cell {
+    padding: 9px 11px;
+  }
+
+  .holo-meta-cell span {
+    font-size: 0.62rem;
+    margin-bottom: 3px;
+  }
+
+  .holo-meta-cell strong {
+    font-size: 0.78rem;
+  }
+
+  .holo-skills {
+    gap: 11px;
+  }
+
+  .holo-skill-head {
+    font-size: 0.78rem;
+  }
+
+  .holo-skill-bar {
+    height: 7px;
+  }
+
+  .holo-links {
+    margin-top: 14px;
+  }
+
+  .holo-link-btn {
+    min-height: 40px;
+    font-size: 0.82rem;
+  }
+
+  .holo-wing--left .holo-card-shell {
+    transform: perspective(900px) rotateY(7deg);
+  }
+
+  .holo-wing--right .holo-card-shell {
+    transform: perspective(900px) rotateY(-7deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-scan-beam,
+  .holo-ring-outer,
+  .holo-ring-mid {
+    animation: none;
+  }
+}
