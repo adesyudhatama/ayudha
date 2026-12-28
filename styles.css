@@ -3773,6 +3773,10 @@ main,
   width: 100%;
   height: 100dvh;
   overflow: hidden;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+  touch-action: none;
   background: radial-gradient(circle at 50% 45%, #0c1d2b 0%, #050910 72%);
 }
 
@@ -3792,7 +3796,9 @@ main,
   z-index: 2;
   display: grid;
   place-items: center;
-  padding: 68px 16px 136px;
+  padding: 62px 12px 130px;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
   background:
     radial-gradient(circle at 50% 48%, rgba(56, 232, 255, 0.14), transparent 54%),
     linear-gradient(180deg, #07111a 0%, #04080f 100%);
@@ -3803,10 +3809,10 @@ main,
 }
 
 .ar-sim-card-wrap {
-  width: clamp(92px, 24vw, 114px);
-  transform: perspective(900px) rotateX(4deg);
-  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.72));
-  transition: transform 0.5s var(--ease);
+  width: 92px;
+  transform-style: preserve-3d;
+  will-change: transform;
+  filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.78));
 }
 
 .ar-sim-card-wrap img {
@@ -3879,8 +3885,9 @@ main,
   left: 50%;
   top: calc(50% - 34px);
   z-index: 6;
-  width: min(440px, calc(100vw - 24px));
+  width: min(420px, calc(100vw - 24px));
   transform-origin: center center;
+  transform-style: preserve-3d;
   will-change: transform, opacity;
   pointer-events: none;
 }
@@ -3892,9 +3899,10 @@ main,
 .holo-split-stage {
   display: grid;
   grid-template-columns: 1fr;
-  grid-template-rows: auto 152px auto;
+  grid-template-rows: auto 204px auto;
   align-items: center;
   gap: 0;
+  transform-style: preserve-3d;
 }
 
 .holo-center-window {
@@ -3903,13 +3911,64 @@ main,
   place-items: center;
   width: 100%;
   height: 100%;
+  transform-style: preserve-3d;
   pointer-events: none;
+}
+
+/* 3D Hologram Emitter Base anchored flat on the card plane (Z = 0) with rising beams */
+.holo-emitter-base {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.holo-emitter-ring {
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(56, 232, 255, 0.55);
+  box-shadow: 0 0 22px rgba(56, 232, 255, 0.25), inset 0 0 18px rgba(56, 232, 255, 0.18);
+  transform: translateZ(2px);
+  animation: holoSpinCW 16s linear infinite;
+}
+
+.holo-emitter-ring--inner {
+  width: 96px;
+  height: 96px;
+  border-style: solid;
+  border-color: rgba(255, 102, 163, 0.45) transparent rgba(56, 232, 255, 0.65) transparent;
+  transform: translateZ(14px);
+  animation: holoSpinCW 10s linear infinite reverse;
+}
+
+.holo-emitter-beam {
+  position: absolute;
+  width: 110px;
+  height: 54px;
+  background: linear-gradient(180deg, rgba(56, 232, 255, 0.22) 0%, rgba(255, 102, 163, 0.04) 100%);
+  border-left: 1px solid rgba(56, 232, 255, 0.4);
+  border-right: 1px solid rgba(255, 102, 163, 0.35);
+  transform-origin: center bottom;
+  opacity: 0.72;
+}
+
+.holo-emitter-beam--1 {
+  transform: translateZ(28px) rotateX(90deg);
+}
+
+.holo-emitter-beam--2 {
+  transform: translateZ(28px) rotateY(90deg) rotateX(90deg);
 }
 
 .holo-callout-svg {
   width: 100%;
   height: 100%;
   overflow: visible;
+  transform: translateZ(18px);
 }
 
 .holo-callout-desktop {
@@ -3919,7 +3978,21 @@ main,
 .holo-callout-mobile {
   display: block;
   width: 224px;
-  height: 152px;
+  height: 204px;
+}
+
+.holo-wing {
+  opacity: 0;
+  pointer-events: auto;
+  transform-style: preserve-3d;
+}
+
+.holo-wing--left .holo-card-shell {
+  transform: translateZ(54px) rotateX(7deg);
+}
+
+.holo-wing--right .holo-card-shell {
+  transform: translateZ(54px) rotateX(-7deg);
 }
 
 /* Stage 1 (0ms -> 340ms): Animated Mecha Callout Lines shooting OUT from card */
@@ -4727,16 +4800,16 @@ main,
   }
 
   .holo-split-stage {
-    grid-template-rows: auto 184px auto;
+    grid-template-rows: auto 224px auto;
   }
 
   .holo-callout-mobile {
     width: 248px;
-    height: 184px;
+    height: 224px;
   }
 
   .ar-sim-card-wrap {
-    width: 126px;
+    width: 110px;
   }
 
   .holo-card {
@@ -4881,12 +4954,22 @@ main,
     font-size: 0.82rem;
   }
 
+  .holo-emitter-ring {
+    width: 220px;
+    height: 220px;
+  }
+
+  .holo-emitter-ring--inner {
+    width: 164px;
+    height: 164px;
+  }
+
   .holo-wing--left .holo-card-shell {
-    transform: perspective(900px) rotateY(7deg);
+    transform: translateZ(72px) rotateY(12deg);
   }
 
   .holo-wing--right .holo-card-shell {
-    transform: perspective(900px) rotateY(-7deg);
+    transform: translateZ(72px) rotateY(-12deg);
   }
 }
 

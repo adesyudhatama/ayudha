@@ -53,6 +53,7 @@
   const ctx = canvas?.getContext("2d", { willReadFrequently: true });
 
   const simStage = document.getElementById("ar-sim-stage");
+  const simCardWrap = simStage?.querySelector(".ar-sim-card-wrap");
   const simCardImg = document.getElementById("ar-sim-card-img");
   const holoAnchor = document.getElementById("holo-anchor");
 
@@ -105,16 +106,114 @@
   let lastCaptureFilename = "AYUDHA-AR.png";
   let toastHideTimer = null;
 
-  /* Smooth spring state for 3D spatial anchor */
+  /* Smooth 6-DoF Planar Homography -> 3D Camera Pose state (true 3D AR object) */
+  const FOCAL_PX = 900;
   const pose = {
-    x: 0,
-    y: 0,
-    scale: 1,
-    rot: 0,
-    tx: 0,
-    ty: 0,
-    tScale: 1,
-    tRot: 0
+    /* Current & target 3D orthonormal basis + translation in CV camera space */
+    r1: [1, 0, 0],
+    r2: [0, 1, 0],
+    t: [0, 0, FOCAL_PX],
+    tr1: [1, 0, 0],
+    tr2: [0, 1, 0],
+    tt: [0, 0, FOCAL_PX],
+    hasLivePose: false
+  };
+
+  /* Interactive 3D touch/pointer drag & mobile gyroscope offsets */
+  const orbit = {
+    dragging: false,
+    startX: 0,
+    startY: 0,
+    baseRotY: 0,
+    baseRotX: 0,
+    userRotX: 0,
+    userRotY: 0,
+    gyroRotX: 0,
+    gyroRotY: 0,
+    baseScale: 1
+  };
+  let simRaf = null;
+
+  /* Solve 8x8 linear system (Gaussian elimination with partial pivoting) for 4-point Homography */
+  const solveHomography = (src, dst) => {
+    const A = [];
+    for (let i = 0; i < 4; i += 1) {
+      const [x, y] = src[i];
+      const [u, v] = dst[i];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u]);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y, v]);
+    }
+    const n = 8;
+    for (let col = 0; col < n; col += 1) {
+      let pivot = col;
+      for (let r = col + 1; r < n; r += 1) {
+        if (Math.abs(A[r][col]) > Math.abs(A[pivot][col])) pivot = r;
+      }
+      if (Math.abs(A[pivot][col]) < 1e-8) return null;
+      [A[col], A[pivot]] = [A[pivot], A[col]];
+      const div = A[col][col];
+      for (let c = col; c <= n; c += 1) A[col][c] /= div;
+      for (let r = 0; r < n; r += 1) {
+        if (r === col) continue;
+        const factor = A[r][col];
+        for (let c = col; c <= n; c += 1) A[r][c] -= factor * A[col][c];
+      }
+    }
+    return [A[0][8], A[1][8], A[2][8], A[3][8], A[4][8], A[5][8], A[6][8], A[7][8], 1];
+  };
+
+  /* Decompose 2D Homography H into true 3D pose (r1, r2, t) for camera focal length f */
+  const decomposeHomographyToPose = (H, cx, cy, f) => {
+    /* M = K^-1 * H */
+    const m00 = (H[0] - cx * H[6]) / f;
+    const m01 = (H[1] - cx * H[7]) / f;
+    const m02 = (H[2] - cx * H[8]) / f;
+    const m10 = (H[3] - cy * H[6]) / f;
+    const m11 = (H[4] - cy * H[7]) / f;
+    const m12 = (H[5] - cy * H[8]) / f;
+    const m20 = H[6];
+    const m21 = H[7];
+    const m22 = H[8];
+
+    const n1 = Math.hypot(m00, m10, m20);
+    const n2 = Math.hypot(m01, m11, m21);
+    const lam = (n1 + n2) / 2;
+    if (lam < 1e-6) return null;
+
+    /* Ensure card is in front of camera (tz > 0) */
+    const sign = m22 / lam < 0 ? -1 : 1;
+    const s = sign / lam;
+
+    let r1 = [m00 * s, m10 * s, m20 * s];
+    let r2 = [m01 * s, m11 * s, m21 * s];
+    const t = [m02 * s * f, m12 * s * f, m22 * s * f];
+
+    /* Orthonormalize r1, r2 via Gram-Schmidt so 3D basis has zero shear */
+    const len1 = Math.hypot(r1[0], r1[1], r1[2]) || 1;
+    r1 = [r1[0] / len1, r1[1] / len1, r1[2] / len1];
+    const dot = r1[0] * r2[0] + r1[1] * r2[1] + r1[2] * r2[2];
+    r2 = [r2[0] - dot * r1[0], r2[1] - dot * r1[1], r2[2] - dot * r1[2]];
+    const len2 = Math.hypot(r2[0], r2[1], r2[2]) || 1;
+    r2 = [r2[0] / len2, r2[1] / len2, r2[2] / len2];
+
+    if (t[2] < 220 || t[2] > 3200) return null;
+    return { r1, r2, t };
+  };
+
+  const cross3 = (a, b) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0]
+  ];
+
+  const resetPoseState = () => {
+    pose.r1 = [1, 0, 0];
+    pose.r2 = [0, 1, 0];
+    pose.t = [0, 0, FOCAL_PX];
+    pose.tr1 = [1, 0, 0];
+    pose.tr2 = [0, 1, 0];
+    pose.tt = [0, 0, FOCAL_PX];
+    pose.hasLivePose = false;
   };
 
   const setStatus = (text, locked = false) => {
@@ -189,13 +288,73 @@
   };
 
   const applyPoseTransform = () => {
-    if (!holoAnchor || holoAnchor.hidden) return;
-    pose.x += (pose.tx - pose.x) * 0.22;
-    pose.y += (pose.ty - pose.y) * 0.22;
-    pose.scale += (pose.tScale - pose.scale) * 0.18;
-    pose.rot += (pose.tRot - pose.rot) * 0.18;
+    if (mode === "live" && !isPinned && pose.hasLivePose) {
+      /* Smoothly interpolate 3D basis & translation, then re-orthonormalize */
+      const a = 0.28;
+      for (let i = 0; i < 3; i += 1) {
+        pose.r1[i] += (pose.tr1[i] - pose.r1[i]) * a;
+        pose.r2[i] += (pose.tr2[i] - pose.r2[i]) * a;
+        pose.t[i] += (pose.tt[i] - pose.t[i]) * a;
+      }
+      const l1 = Math.hypot(pose.r1[0], pose.r1[1], pose.r1[2]) || 1;
+      const r1 = [pose.r1[0] / l1, pose.r1[1] / l1, pose.r1[2] / l1];
+      const d = r1[0] * pose.r2[0] + r1[1] * pose.r2[1] + r1[2] * pose.r2[2];
+      let r2 = [pose.r2[0] - d * r1[0], pose.r2[1] - d * r1[1], pose.r2[2] - d * r1[2]];
+      const l2 = Math.hypot(r2[0], r2[1], r2[2]) || 1;
+      r2 = [r2[0] / l2, r2[1] / l2, r2[2] / l2];
 
-    holoAnchor.style.transform = `translate3d(calc(-50% + ${pose.x.toFixed(1)}px), calc(-50% + ${pose.y.toFixed(1)}px), 0) rotate(${pose.rot.toFixed(2)}deg) scale(${pose.scale.toFixed(3)})`;
+      /* Card surface normal pointing OUT of the card toward camera (+Z in CSS) */
+      const n = cross3(r1, r2);
+      const tx = pose.t[0];
+      const ty = pose.t[1];
+      const tzCss = FOCAL_PX - pose.t[2];
+
+      /* Column-major CSS matrix3d in viewport camera space (perspective: 900px) */
+      const m = [
+        r1[0], r1[1], -r1[2], 0,
+        r2[0], r2[1], -r2[2], 0,
+        -n[0], -n[1], n[2], 0,
+        tx, ty, tzCss, 1
+      ].map((v) => v.toFixed(5));
+
+      if (holoAnchor && !holoAnchor.hidden) {
+        holoAnchor.style.transform = `translate3d(-50%, -50%, 0) matrix3d(${m.join(",")})`;
+      }
+      return;
+    }
+
+    /* Simulation mode or Pinned mode: true 3D orbit + mobile gyroscope */
+    const rx = orbit.userRotX + orbit.gyroRotX;
+    const ry = orbit.userRotY + orbit.gyroRotY;
+    const sc = orbit.baseScale;
+
+    if (holoAnchor && !holoAnchor.hidden) {
+      holoAnchor.style.transform = `translate3d(-50%, -50%, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(${sc.toFixed(3)}, ${sc.toFixed(3)}, ${sc.toFixed(3)})`;
+    }
+
+    if (mode === "sim" && simCardWrap) {
+      simCardWrap.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(${sc.toFixed(3)}, ${sc.toFixed(3)}, ${sc.toFixed(3)})`;
+    }
+  };
+
+  const startSimLoop = () => {
+    if (simRaf !== null) return;
+    const tick = () => {
+      if (!isOpen || mode !== "sim") {
+        simRaf = null;
+        return;
+      }
+      applyPoseTransform();
+      simRaf = window.requestAnimationFrame(tick);
+    };
+    simRaf = window.requestAnimationFrame(tick);
+  };
+
+  const stopSimLoop = () => {
+    if (simRaf !== null) {
+      window.cancelAnimationFrame(simRaf);
+      simRaf = null;
+    }
   };
 
   /* Identify Ades vs Ayu from QR payload OR portrait golden-hijab signature beside QR */
@@ -312,27 +471,37 @@
         const br = qr.location.bottomRightCorner;
         const bl = qr.location.bottomLeftCorner;
 
-        const qx = (tl.x + tr.x + br.x + bl.x) / 4;
-        const qy = (tl.y + tr.y + br.y + bl.y) / 4;
+        /* Map the 4 QR corners into viewport screen coordinates */
+        const toScreen = (pt) => [pt.x * coverScale + offsetX, pt.y * coverScale + offsetY];
+        const dstPts = [toScreen(tl), toScreen(tr), toScreen(br), toScreen(bl)];
 
-        const screenX = qx * coverScale + offsetX;
-        const screenY = qy * coverScale + offsetY;
+        /* Define QR square in local 3D card coordinates relative to card center (0, 0) */
+        const qrSizeLocal = rect.width >= 860 ? 68 : 42;
+        const qrOffX = -qrSizeLocal * 0.78;
+        const qrOffY = qrSizeLocal * 0.14;
+        const half = qrSizeLocal / 2;
+        const srcPts = [
+          [qrOffX - half, qrOffY - half],
+          [qrOffX + half, qrOffY - half],
+          [qrOffX + half, qrOffY + half],
+          [qrOffX - half, qrOffY + half]
+        ];
 
-        /* Center the clear split-wing window around the scanned card so wings flank left & right */
-        const rawDx = screenX - rect.width / 2;
-        const rawDy = screenY - rect.height / 2;
-        const maxDx = rect.width * 0.1;
-        const maxDy = rect.height * 0.1;
-
-        pose.tx = Math.max(-maxDx, Math.min(maxDx, rawDx * 0.4));
-        pose.ty = Math.max(-maxDy, Math.min(maxDy, rawDy * 0.4));
-
-        const qrWidthPx = Math.hypot(tr.x - tl.x, tr.y - tl.y) * coverScale;
-        const dynamicScale = Math.max(0.88, Math.min(1.04, qrWidthPx / 100));
-        pose.tScale = dynamicScale;
-
-        const angleDeg = (Math.atan2(tr.y - tl.y, tr.x - tl.x) * 180) / Math.PI;
-        pose.tRot = Math.max(-6, Math.min(6, angleDeg * 0.3));
+        const H = solveHomography(srcPts, dstPts);
+        if (H) {
+          const decomposed = decomposeHomographyToPose(H, rect.width / 2, rect.height / 2, FOCAL_PX);
+          if (decomposed) {
+            pose.tr1 = decomposed.r1;
+            pose.tr2 = decomposed.r2;
+            pose.tt = decomposed.t;
+            if (!pose.hasLivePose) {
+              pose.r1 = [...decomposed.r1];
+              pose.r2 = [...decomposed.r2];
+              pose.t = [...decomposed.t];
+              pose.hasLivePose = true;
+            }
+          }
+        }
       }
     } else if (!isPinned && activeUnit && now - lastDetectedAt > 1600) {
       hideHologram();
@@ -343,6 +512,11 @@
   const startLiveCamera = async () => {
     mode = "live";
     isPinned = false;
+    stopSimLoop();
+    resetPoseState();
+    orbit.userRotX = 0;
+    orbit.userRotY = 0;
+    orbit.baseScale = 1;
     updateActiveButtons("live");
     if (simStage) simStage.hidden = true;
     if (notice) notice.hidden = true;
@@ -403,18 +577,15 @@
       simCardImg.alt = `Simulasi ID Card ${PROFILES[unitKey].name}`;
     }
 
-    pose.tx = 0;
-    pose.ty = 0;
-    pose.tScale = 1;
-    pose.tRot = 0;
-    pose.x = 0;
-    pose.y = 0;
-    pose.scale = 1;
-    pose.rot = 0;
+    resetPoseState();
+    orbit.userRotX = 0;
+    orbit.userRotY = 0;
+    orbit.baseScale = 1;
 
     renderProfile(unitKey);
     applyPoseTransform();
-    setStatus(`SIMULASI AR // ${PROFILES[unitKey].name}`, true);
+    startSimLoop();
+    setStatus(`SIMULASI 3D // Geser atau miringkan perangkat`, true);
   };
 
   const openAR = (triggerEl) => {
@@ -430,6 +601,7 @@
     if (!isOpen) return;
     isOpen = false;
     stopCamera();
+    stopSimLoop();
     hideHologram();
     if (simStage) simStage.hidden = true;
     if (notice) notice.hidden = true;
@@ -462,10 +634,10 @@
     if (pinLabel) pinLabel.textContent = nextText;
     else pinBtn.textContent = nextText;
     if (isPinned) {
-      pose.tx = 0;
-      pose.ty = -16;
-      pose.tScale = 1;
-      pose.tRot = 0;
+      resetPoseState();
+      orbit.userRotX = 0;
+      orbit.userRotY = 0;
+      orbit.baseScale = 1;
     }
   });
 
@@ -839,6 +1011,51 @@
     } catch {
       /* User cancelled share sheet */
     }
+  });
+
+  /* ── Interactive 3D Touch/Pointer Drag Orbit + Mobile Gyroscope ─────────── */
+  viewport?.addEventListener("pointerdown", (event) => {
+    if (event.target.closest("button, a")) return;
+    if (mode !== "sim" && !isPinned) return;
+    orbit.dragging = true;
+    orbit.startX = event.clientX;
+    orbit.startY = event.clientY;
+    orbit.baseRotY = orbit.userRotY;
+    orbit.baseRotX = orbit.userRotX;
+    viewport.setPointerCapture?.(event.pointerId);
+  });
+
+  viewport?.addEventListener("pointermove", (event) => {
+    if (!orbit.dragging) return;
+    const dx = event.clientX - orbit.startX;
+    const dy = event.clientY - orbit.startY;
+    orbit.userRotY = Math.max(-34, Math.min(34, orbit.baseRotY + dx * 0.22));
+    orbit.userRotX = Math.max(-24, Math.min(24, orbit.baseRotX - dy * 0.18));
+  });
+
+  const endDrag = () => {
+    orbit.dragging = false;
+  };
+  viewport?.addEventListener("pointerup", endDrag);
+  viewport?.addEventListener("pointercancel", endDrag);
+
+  viewport?.addEventListener(
+    "wheel",
+    (event) => {
+      if (!isOpen || (mode !== "sim" && !isPinned)) return;
+      event.preventDefault();
+      orbit.baseScale = Math.max(0.75, Math.min(1.25, orbit.baseScale - event.deltaY * 0.0008));
+    },
+    { passive: false }
+  );
+
+  window.addEventListener("deviceorientation", (event) => {
+    if (!isOpen) return;
+    if (typeof event.gamma !== "number" || typeof event.beta !== "number") return;
+    const gY = Math.max(-22, Math.min(22, event.gamma * 0.45));
+    const gX = Math.max(-18, Math.min(18, (event.beta - 45) * 0.35));
+    orbit.gyroRotY += (gY - orbit.gyroRotY) * 0.18;
+    orbit.gyroRotX += (-gX - orbit.gyroRotX) * 0.18;
   });
 
   window.addEventListener("keydown", (event) => {
