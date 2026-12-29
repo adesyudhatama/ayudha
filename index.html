@@ -1179,23 +1179,16 @@
     </div>
   </div>
 
-  <!-- Fullscreen WebAR Hologram Camera Modal -->
+  <!-- Fullscreen WebAR Hologram Camera Modal (QR Scanner + Google <model-viewer> ARCore/ARKit) -->
   <div class="ar-modal" id="ar-modal" role="dialog" aria-modal="true" aria-labelledby="ar-hud-title" hidden>
     <div class="ar-viewport" id="ar-viewport">
-      <!-- Live Camera Feed -->
+      <!-- Live Camera Feed for QR Card Recognition -->
       <video id="ar-video" class="ar-video" playsinline autoplay muted></video>
-      <!-- Hidden processing canvas for real-time QR + portrait color recognition -->
+      <!-- Hidden processing canvas for real-time QR + portrait recognition -->
       <canvas id="ar-process-canvas" hidden></canvas>
 
-      <!-- Simulation Card Backdrop (when testing without physical card or camera) -->
-      <div class="ar-sim-stage" id="ar-sim-stage" hidden>
-        <div class="ar-sim-card-wrap">
-          <img id="ar-sim-card-img" src="assets/arid/ID-Card-Depan.png" alt="Simulasi ID Card AYUDHA" />
-        </div>
-      </div>
-
-      <!-- HUD Viewfinder Overlay (Scanning Reticle & Status) -->
-      <div class="ar-hud-chrome" aria-hidden="true">
+      <!-- HUD Viewfinder Overlay (Scanning Reticle) -->
+      <div class="ar-hud-chrome" id="ar-hud-chrome" aria-hidden="true">
         <div class="ar-scan-frame" id="ar-scan-frame">
           <span class="ar-corner ar-corner--tl"></span>
           <span class="ar-corner ar-corner--tr"></span>
@@ -1205,99 +1198,42 @@
         </div>
       </div>
 
-      <!-- Iron Man J.A.R.V.I.S. Split-Wing Callout Hologram Layer (keeps scanned card unobstructed) -->
-      <div class="holo-anchor" id="holo-anchor" hidden>
-        <div class="holo-split-stage">
-          <!-- LEFT WING: Identity Hologram Panel -->
-          <div class="holo-wing holo-wing--left">
-            <div class="holo-card-shell">
-              <div class="holo-card holo-card--main">
-                <div class="holo-scanlines" aria-hidden="true"></div>
-                <div class="holo-card-top">
-                  <span class="holo-unit-tag" id="holo-unit-tag">UNIT-01 // LOCKED</span>
-                  <span class="holo-signal">
-                    <i class="holo-sig-bars" aria-hidden="true"></i>
-                    AYUDHA Profile
-                  </span>
-                </div>
-
-                <div class="holo-identity-row">
-                  <div class="holo-portrait-shell">
-                    <svg class="holo-portrait-ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-                      <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(56,232,255,0.4)" stroke-width="1.2" stroke-dasharray="12 6 3 6" />
-                    </svg>
-                    <div class="holo-portrait-frame">
-                      <img id="holo-portrait" src="assets/profil-ades.png" alt="Hologram Profil" />
-                    </div>
-                  </div>
-                  <div class="holo-identity-text">
-                    <span class="holo-role" id="holo-role">FRONT-END // UI/UX</span>
-                    <h3 id="holo-name">ADES YUDHATAMA, S.Kom.</h3>
-                    <p class="holo-nip" id="holo-nip">NIP 199512142020121004</p>
-                    <p class="holo-jabatan" id="holo-jabatan">Pranata Komputer Ahli Pertama</p>
-                  </div>
-                </div>
-
-                <div class="holo-meta-row">
-                  <div class="holo-meta-cell">
-                    <span>INSTANSI</span>
-                    <strong id="holo-org">Bagian Organisasi Setda Kab. OKI</strong>
-                  </div>
-                  <div class="holo-meta-cell">
-                    <span>PENDIDIKAN</span>
-                    <strong id="holo-edu">S1 Teknik Informatika, UNSRI</strong>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- CENTER CLEAR WINDOW: 3D Emitter Base on Card Plane + Callout Lines -->
-          <div class="holo-center-window" aria-hidden="true">
-            <div class="holo-emitter-base">
-              <span class="holo-emitter-ring"></span>
-              <span class="holo-emitter-ring holo-emitter-ring--inner"></span>
-              <span class="holo-emitter-beam holo-emitter-beam--1"></span>
-              <span class="holo-emitter-beam holo-emitter-beam--2"></span>
-            </div>
-            <svg class="holo-callout-svg holo-callout-desktop" viewBox="0 0 380 370" focusable="false">
-              <!-- Exact symmetrical targeting corners hugging the centered 220x350 card -->
-              <path class="holo-target-corner" d="M68 28 V8 H94 M286 8 H312 V28 M68 342 V362 H94 M286 362 H312 V342" fill="none" stroke="#38e8ff" stroke-width="1.8" />
-
-              <!-- Left continuous stepped callout line from card left margin (68,150) cleanly into left wing -->
-              <path id="holo-path-left" class="holo-leader-line" d="M68 150 H42 L20 128 H-4" fill="none" stroke="#38e8ff" stroke-width="1.8" pathLength="100" />
-              <polygon class="holo-node" points="68,144 74,150 68,156 62,150" fill="#38e8ff" />
-              <circle class="holo-node-ring" cx="68" cy="150" r="10" fill="none" stroke="rgba(56,232,255,0.55)" stroke-width="1.2" />
-              <circle class="holo-data-packet" r="2.8" fill="#ffffff">
-                <animateMotion dur="1.8s" repeatCount="indefinite" path="M68 150 H42 L20 128 H-4" />
-              </circle>
-
-              <!-- Right continuous stepped callout line from card right margin (312,220) cleanly into right wing -->
-              <path id="holo-path-right" class="holo-leader-line" d="M312 220 H338 L360 198 H384" fill="none" stroke="#38e8ff" stroke-width="1.8" pathLength="100" />
-              <polygon class="holo-node" points="312,214 318,220 312,226 306,220" fill="#ff66a3" />
-              <circle class="holo-node-ring" cx="312" cy="220" r="10" fill="none" stroke="rgba(255,102,163,0.6)" stroke-width="1.2" />
-              <circle class="holo-data-packet" r="2.8" fill="#ff9cc4">
-                <animateMotion dur="1.8s" begin="0.4s" repeatCount="indefinite" path="M312 220 H338 L360 198 H384" />
-              </circle>
+      <!-- Google <model-viewer> True 3D Hologram Stage (ARCore WebXR / Scene Viewer + ARKit Quick Look) -->
+      <div class="ar-model-stage" id="ar-model-stage" hidden>
+        <model-viewer
+          id="ar-model-viewer"
+          class="ar-model-viewer"
+          src="assets/ar-models/ades-hologram.glb"
+          alt="Hologram 3D Profil AYUDHA"
+          ar
+          ar-modes="webxr scene-viewer quick-look"
+          ar-scale="auto"
+          ar-placement="floor"
+          camera-controls
+          touch-action="pan-y"
+          shadow-intensity="1"
+          exposure="1.2"
+          camera-orbit="0deg 78deg 108%"
+          min-camera-orbit="auto auto 45%"
+          max-camera-orbit="auto auto 220%"
+          interaction-prompt="auto">
+          <button type="button" slot="ar-button" class="mv-ar-btn" id="mv-ar-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false">
+              <path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4" />
+              <polygon points="12,7 16.5,9.6 16.5,14.4 12,17 7.5,14.4 7.5,9.6" />
             </svg>
-          </div>
+            <span>Tempatkan AR 360° (ARCore / ARKit)</span>
+          </button>
+        </model-viewer>
 
-          <!-- RIGHT WING: Skill Telemetry & Actions Panel -->
-          <div class="holo-wing holo-wing--right">
-            <div class="holo-card-shell">
-              <div class="holo-card holo-card--telemetry">
-                <div class="holo-scanlines" aria-hidden="true"></div>
-                <div class="holo-card-top">
-                  <span class="holo-unit-tag">SKILL TELEMETRY</span>
-                  <span class="holo-signal" id="holo-avg">AVG 88%</span>
-                </div>
-                <div class="holo-skills" id="holo-skills"></div>
-                <div class="holo-links">
-                  <a id="holo-github" class="holo-link-btn" href="https://github.com/adesyudhatama" target="_blank" rel="noreferrer">GitHub</a>
-                  <a class="holo-link-btn holo-link-btn--accent" href="https://wa.me/6285777994035" target="_blank" rel="noreferrer">WhatsApp</a>
-                </div>
-              </div>
-            </div>
+        <div class="mv-unit-bar" id="mv-unit-bar">
+          <div class="mv-unit-info">
+            <span class="mv-unit-code" id="mv-unit-code">UNIT-01 // 3D READY</span>
+            <strong id="mv-unit-name">ADES YUDHATAMA, S.Kom.</strong>
+          </div>
+          <div class="mv-unit-links">
+            <a id="mv-github" class="mv-link-btn" href="https://github.com/adesyudhatama" target="_blank" rel="noreferrer">GitHub</a>
+            <a class="mv-link-btn mv-link-btn--accent" href="https://wa.me/6285777994035" target="_blank" rel="noreferrer">WhatsApp</a>
           </div>
         </div>
       </div>
@@ -1308,7 +1244,7 @@
           <div class="ar-status-group">
             <span class="ar-status-dot" id="ar-status-dot" aria-hidden="true"></span>
             <div class="ar-status-copy">
-              <strong id="ar-hud-title">AYUDHA // AR HOLOGRAM</strong>
+              <strong id="ar-hud-title">AYUDHA // AR HOLOGRAM 3D</strong>
               <small id="ar-status-text">Mengaktifkan sensor kamera...</small>
             </div>
           </div>
@@ -1326,30 +1262,11 @@
       <div class="ar-notice" id="ar-notice" hidden>
         <div class="ar-notice-inner">
           <span class="ar-notice-tag">SENSOR // STANDBY</span>
-          <p id="ar-notice-msg">Kamera tidak dapat diakses. Gunakan Mode Simulasi untuk melihat proyeksi hologram dari ID Card.</p>
+          <p id="ar-notice-msg">Kamera tidak dapat diakses. Pilih profil di bawah untuk membuka Hologram 3D &amp; ARCore/ARKit.</p>
           <div class="ar-notice-actions">
             <button type="button" class="ar-ctrl-btn is-accent" id="ar-retry-btn">Coba Kamera Lagi</button>
-            <button type="button" class="ar-ctrl-btn" data-sim-unit="ades">Simulasi Ades</button>
-            <button type="button" class="ar-ctrl-btn" data-sim-unit="ayu">Simulasi Ayu</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Shutter Flash Overlay -->
-      <div class="ar-shutter-flash" id="ar-shutter-flash" aria-hidden="true"></div>
-
-      <!-- Captured Photo Preview Toast -->
-      <div class="ar-capture-toast" id="ar-capture-toast" role="status" aria-live="polite" hidden>
-        <div class="ar-capture-toast-inner">
-          <img class="ar-capture-thumb" id="ar-capture-thumb" src="" alt="Hasil foto AR" />
-          <div class="ar-capture-info">
-            <strong id="ar-capture-title">Foto AR Tersimpan</strong>
-            <small id="ar-capture-file">AYUDHA-AR.png</small>
-          </div>
-          <div class="ar-capture-actions">
-            <a class="ar-toast-btn ar-toast-btn--primary" id="ar-capture-download" download="AYUDHA-AR.png">Simpan</a>
-            <button type="button" class="ar-toast-btn" id="ar-capture-share" hidden>Bagikan</button>
-            <button type="button" class="ar-toast-close" id="ar-capture-close" aria-label="Tutup pratinjau foto">&times;</button>
+            <button type="button" class="ar-ctrl-btn" data-sim-unit="ades">3D Ades</button>
+            <button type="button" class="ar-ctrl-btn" data-sim-unit="ayu">3D Ayu</button>
           </div>
         </div>
       </div>
@@ -1383,7 +1300,7 @@
                   <path d="M3 8 L6 5 H18 L21 8 V18 H3 Z" />
                   <circle cx="12" cy="12.5" r="3.2" />
                 </svg>
-                <span class="ar-btn-label">Live</span>
+                <span class="ar-btn-label">Scan QR</span>
               </button>
               <button type="button" class="ar-ctrl-btn ar-ctrl-btn--capture" id="ar-capture-btn" aria-label="Ambil foto dan simpan">
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false">
@@ -1401,23 +1318,16 @@
                 </svg>
                 <span class="ar-btn-label">Flip</span>
               </button>
-              <button type="button" class="ar-ctrl-btn" id="ar-pin-btn" aria-label="Reset posisi hologram dan scan ulang" hidden>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false">
-                  <path d="M4 12 A8 8 0 1 1 6.3 17.7" />
-                  <polyline points="4,17 4,12 9,12" />
-                </svg>
-                <span class="ar-btn-label">Scan Ulang</span>
-              </button>
             </div>
             <span class="ar-dock-sep" aria-hidden="true"></span>
-            <div class="ar-sim-pills" aria-label="Pilih simulasi kartu AR">
+            <div class="ar-sim-pills" aria-label="Pilih Hologram 3D Profil">
               <button type="button" class="ar-ctrl-btn ar-ctrl-btn--sim" data-sim-unit="ades">
                 <span class="ar-unit-pill" aria-hidden="true">01</span>
-                <span class="ar-btn-label">Demo Ades</span>
+                <span class="ar-btn-label">3D Ades</span>
               </button>
               <button type="button" class="ar-ctrl-btn ar-ctrl-btn--sim" data-sim-unit="ayu">
                 <span class="ar-unit-pill" aria-hidden="true">02</span>
-                <span class="ar-btn-label">Demo Ayu</span>
+                <span class="ar-btn-label">3D Ayu</span>
               </button>
             </div>
           </div>
@@ -1426,6 +1336,7 @@
     </div>
   </div>
 
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
   <script src="script.js"></script>
   <script src="ar-scanner.js" defer></script>

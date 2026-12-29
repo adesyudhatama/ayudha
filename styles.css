@@ -4812,6 +4812,121 @@ main,
   }
 }
 
+/* ── Google <model-viewer> True 3D Hologram & ARCore/ARKit Stage ──────────── */
+.ar-model-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  padding: 68px 0 132px;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(56, 232, 255, 0.16) 0%, rgba(7, 17, 27, 0.94) 58%, #04080f 100%);
+}
+
+.ar-model-stage[hidden] {
+  display: none !important;
+}
+
+.ar-model-viewer {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: transparent;
+  --poster-color: transparent;
+}
+
+.mv-ar-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  background: linear-gradient(135deg, #38e8ff 0%, #7df2ff 52%, #ff66a3 100%);
+  color: #05111a;
+  border: 1.5px solid #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  box-shadow: 0 8px 26px rgba(56, 232, 255, 0.38);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  cursor: pointer;
+}
+
+.mv-unit-bar {
+  width: min(680px, calc(100% - 24px));
+  margin: 4px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(7, 17, 27, 0.88);
+  border: 1px solid rgba(56, 232, 255, 0.36);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+.mv-unit-info {
+  min-width: 0;
+}
+
+.mv-unit-code {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: #7df2ff;
+  letter-spacing: 0.06em;
+}
+
+.mv-unit-info strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mv-unit-links {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mv-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #e8fbff;
+  background: rgba(56, 232, 255, 0.14);
+  border: 1px solid rgba(56, 232, 255, 0.5);
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+}
+
+.mv-link-btn--accent {
+  background: rgba(255, 102, 163, 0.22);
+  border-color: #ff66a3;
+}
+
+@media (min-width: 600px) {
+  .ar-model-stage {
+    padding: 72px 0 88px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ar-scan-beam,
   .holo-ring-outer,
