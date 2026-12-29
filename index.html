@@ -1280,15 +1280,6 @@
                 <animateMotion dur="1.8s" begin="0.4s" repeatCount="indefinite" path="M312 220 H338 L360 198 H384" />
               </circle>
             </svg>
-
-            <!-- Mobile vertical callout lines (up & down from clear center card) -->
-            <svg class="holo-callout-svg holo-callout-mobile" viewBox="0 0 240 164" focusable="false">
-              <path class="holo-target-corner" d="M58 26 V12 H76 M164 12 H182 V26 M58 138 V152 H76 M164 152 H182 V138" fill="none" stroke="#38e8ff" stroke-width="1.6" />
-              <path class="holo-leader-line" d="M120 14 V6 L130 0" fill="none" stroke="#38e8ff" stroke-width="1.8" pathLength="100" />
-              <polygon class="holo-node" points="120,9 125,14 120,19 115,14" fill="#38e8ff" />
-              <path class="holo-leader-line" d="M120 150 V158 L110 164" fill="none" stroke="#ff66a3" stroke-width="1.8" pathLength="100" />
-              <polygon class="holo-node" points="120,145 125,150 120,155 115,150" fill="#ff66a3" />
-            </svg>
           </div>
 
           <!-- RIGHT WING: Skill Telemetry & Actions Panel -->
@@ -1410,12 +1401,12 @@
                 </svg>
                 <span class="ar-btn-label">Flip</span>
               </button>
-              <button type="button" class="ar-ctrl-btn" id="ar-pin-btn" aria-pressed="false" hidden>
+              <button type="button" class="ar-ctrl-btn" id="ar-pin-btn" aria-label="Reset posisi hologram dan scan ulang" hidden>
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false">
-                  <rect x="5" y="11" width="14" height="10" />
-                  <path d="M8 11 V7 A4 4 0 0 1 16 7 V11" />
+                  <path d="M4 12 A8 8 0 1 1 6.3 17.7" />
+                  <polyline points="4,17 4,12 9,12" />
                 </svg>
-                <span class="ar-btn-label">Kunci</span>
+                <span class="ar-btn-label">Scan Ulang</span>
               </button>
             </div>
             <span class="ar-dock-sep" aria-hidden="true"></span>

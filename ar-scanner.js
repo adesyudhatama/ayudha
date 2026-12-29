@@ -106,7 +106,7 @@
   let lastCaptureFilename = "AYUDHA-AR.png";
   let toastHideTimer = null;
 
-  /* Smooth 6-DoF Planar Homography -> 3D Camera Pose state (true 3D AR object) */
+  /* Smooth 6-DoF Planar Homography + Pokemon GO World-Lock Gyroscope Fusion */
   const FOCAL_PX = 900;
   const pose = {
     /* Current & target 3D orthonormal basis + translation in CV camera space */
@@ -116,10 +116,25 @@
     tr1: [1, 0, 0],
     tr2: [0, 1, 0],
     tt: [0, 0, FOCAL_PX],
+    /* World-locked anchor saved when QR is detected (persists when camera pans away) */
+    anchorR1: [1, 0, 0],
+    anchorR2: [0, 1, 0],
+    anchorT: [0, 0, FOCAL_PX],
+    anchorAlpha: null,
+    anchorBeta: null,
+    anchorGamma: null,
     hasLivePose: false
   };
 
-  /* Interactive 3D touch/pointer drag & mobile gyroscope offsets */
+  /* Live device gyroscope state (degrees) */
+  const gyro = {
+    available: false,
+    alpha: 0,
+    beta: 0,
+    gamma: 0
+  };
+
+  /* Interactive 3D touch/pointer drag & mobile gyroscope offsets (for Simulation mode) */
   const orbit = {
     dragging: false,
     startX: 0,
@@ -133,6 +148,39 @@
     baseScale: 1
   };
   let simRaf = null;
+
+  const wrapDeg = (deg) => {
+    let d = deg % 360;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    return d;
+  };
+
+  /* Rotate a 3D vector in camera space by inverse camera pan/tilt/roll (Pokemon GO World Lock) */
+  const rotateVecByCameraDelta = (v, dYawDeg, dPitchDeg, dRollDeg) => {
+    const ry = (dYawDeg * Math.PI) / 180;
+    const rx = (dPitchDeg * Math.PI) / 180;
+    const rz = (dRollDeg * Math.PI) / 180;
+
+    /* 1. Yaw around Y (camera turns right -> world object moves left) */
+    const cy = Math.cos(ry);
+    const sy = Math.sin(ry);
+    const x1 = v[0] * cy + v[2] * sy;
+    const y1 = v[1];
+    const z1 = -v[0] * sy + v[2] * cy;
+
+    /* 2. Pitch around X (camera tilts up -> world object moves down) */
+    const cx = Math.cos(rx);
+    const sx = Math.sin(rx);
+    const x2 = x1;
+    const y2 = y1 * cx - z1 * sx;
+    const z2 = y1 * sx + z1 * cx;
+
+    /* 3. Roll around Z */
+    const cz = Math.cos(rz);
+    const sz = Math.sin(rz);
+    return [x2 * cz - y2 * sz, x2 * sz + y2 * cz, z2];
+  };
 
   /* Solve 8x8 linear system (Gaussian elimination with partial pivoting) for 4-point Homography */
   const solveHomography = (src, dst) => {
@@ -186,7 +234,8 @@
 
     let r1 = [m00 * s, m10 * s, m20 * s];
     let r2 = [m01 * s, m11 * s, m21 * s];
-    const t = [m02 * s * f, m12 * s * f, m22 * s * f];
+    /* Note: s = 1 / lam already has pixel units (f / scale), so do NOT multiply by f again */
+    const t = [m02 * s, m12 * s, m22 * s];
 
     /* Orthonormalize r1, r2 via Gram-Schmidt so 3D basis has zero shear */
     const len1 = Math.hypot(r1[0], r1[1], r1[2]) || 1;
@@ -196,7 +245,8 @@
     const len2 = Math.hypot(r2[0], r2[1], r2[2]) || 1;
     r2 = [r2[0] / len2, r2[1] / len2, r2[2] / len2];
 
-    if (t[2] < 220 || t[2] > 3200) return null;
+    /* Keep card within reasonable 3D depth range (avoid near-plane clipping at z >= f) */
+    if (t[2] < 240 || t[2] > 4200) return null;
     return { r1, r2, t };
   };
 
@@ -213,6 +263,12 @@
     pose.tr1 = [1, 0, 0];
     pose.tr2 = [0, 1, 0];
     pose.tt = [0, 0, FOCAL_PX];
+    pose.anchorR1 = [1, 0, 0];
+    pose.anchorR2 = [0, 1, 0];
+    pose.anchorT = [0, 0, FOCAL_PX];
+    pose.anchorAlpha = null;
+    pose.anchorBeta = null;
+    pose.anchorGamma = null;
     pose.hasLivePose = false;
   };
 
@@ -271,6 +327,7 @@
 
   const hideHologram = () => {
     activeUnit = null;
+    voteHistory = [];
     if (holoAnchor) {
       holoAnchor.hidden = true;
       holoAnchor.classList.remove("is-active");
@@ -278,17 +335,26 @@
     if (pinBtn) {
       pinBtn.hidden = true;
       isPinned = false;
-      pinBtn.setAttribute("aria-pressed", "false");
-      pinBtn.classList.remove("is-active");
-      const pinLabel = pinBtn.querySelector(".ar-btn-label");
-      if (pinLabel) pinLabel.textContent = "Kunci Holo";
-      else pinBtn.textContent = "Kunci Holo";
     }
+    resetPoseState();
     viewport?.classList.remove("is-locked");
   };
 
   const applyPoseTransform = () => {
-    if (mode === "live" && !isPinned && pose.hasLivePose) {
+    const rect = viewport ? viewport.getBoundingClientRect() : { width: 1140, height: 800 };
+
+    if (mode === "live" && pose.hasLivePose) {
+      /* If QR is temporarily out of frame, keep object World-Locked using Phone Gyroscope (Pokemon GO style) */
+      const qrStale = performance.now() - lastDetectedAt > 140;
+      if (qrStale && gyro.available && pose.anchorAlpha !== null) {
+        const dYaw = wrapDeg(gyro.alpha - pose.anchorAlpha);
+        const dPitch = gyro.beta - pose.anchorBeta;
+        const dRoll = wrapDeg(gyro.gamma - pose.anchorGamma) * 0.45;
+        pose.tr1 = rotateVecByCameraDelta(pose.anchorR1, dYaw, dPitch, dRoll);
+        pose.tr2 = rotateVecByCameraDelta(pose.anchorR2, dYaw, dPitch, dRoll);
+        pose.tt = rotateVecByCameraDelta(pose.anchorT, dYaw, dPitch, dRoll);
+      }
+
       /* Smoothly interpolate 3D basis & translation, then re-orthonormalize */
       const a = 0.28;
       for (let i = 0; i < 3; i += 1) {
@@ -303,13 +369,19 @@
       const l2 = Math.hypot(r2[0], r2[1], r2[2]) || 1;
       r2 = [r2[0] / l2, r2[1] / l2, r2[2] / l2];
 
+      /* Hide gracefully if user turns camera completely behind the world-locked hologram (t[2] <= 120) */
+      if (holoAnchor) {
+        holoAnchor.style.visibility = pose.t[2] <= 120 ? "hidden" : "visible";
+      }
+      if (pose.t[2] <= 120) return;
+
       /* Card surface normal pointing OUT of the card toward camera (+Z in CSS) */
       const n = cross3(r1, r2);
       const tx = pose.t[0];
       const ty = pose.t[1];
-      const tzCss = FOCAL_PX - pose.t[2];
+      const tzCss = Math.min(FOCAL_PX - 160, FOCAL_PX - pose.t[2]);
 
-      /* Column-major CSS matrix3d in viewport camera space (perspective: 900px) */
+      /* Column-major CSS matrix3d in viewport camera space with perspective(900px) */
       const m = [
         r1[0], r1[1], -r1[2], 0,
         r2[0], r2[1], -r2[2], 0,
@@ -318,22 +390,24 @@
       ].map((v) => v.toFixed(5));
 
       if (holoAnchor && !holoAnchor.hidden) {
-        holoAnchor.style.transform = `translate3d(-50%, -50%, 0) matrix3d(${m.join(",")})`;
+        holoAnchor.style.transform = `perspective(${FOCAL_PX}px) matrix3d(${m.join(",")}) translate3d(-50%, -50%, 0)`;
       }
       return;
     }
 
-    /* Simulation mode or Pinned mode: true 3D orbit + mobile gyroscope */
+    /* Simulation mode: identical Left-Wing | Card | Right-Wing rig scaled cleanly to viewport */
+    const fitScale = Math.min(1, (rect.width - 16) / 1140);
     const rx = orbit.userRotX + orbit.gyroRotX;
     const ry = orbit.userRotY + orbit.gyroRotY;
-    const sc = orbit.baseScale;
+    const sc = fitScale * orbit.baseScale;
 
     if (holoAnchor && !holoAnchor.hidden) {
-      holoAnchor.style.transform = `translate3d(-50%, -50%, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(${sc.toFixed(3)}, ${sc.toFixed(3)}, ${sc.toFixed(3)})`;
+      holoAnchor.style.visibility = "visible";
+      holoAnchor.style.transform = `perspective(${FOCAL_PX}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(${sc.toFixed(3)}, ${sc.toFixed(3)}, ${sc.toFixed(3)}) translate3d(-50%, -50%, 0)`;
     }
 
     if (mode === "sim" && simCardWrap) {
-      simCardWrap.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(${sc.toFixed(3)}, ${sc.toFixed(3)}, ${sc.toFixed(3)})`;
+      simCardWrap.style.transform = `perspective(${FOCAL_PX}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(${sc.toFixed(3)}, ${sc.toFixed(3)}, ${sc.toFixed(3)})`;
     }
   };
 
@@ -357,13 +431,24 @@
     }
   };
 
-  /* Identify Ades vs Ayu from QR payload OR portrait golden-hijab signature beside QR */
-  const classifyCard = (qrResult, imgData, width, height) => {
-    const payload = (qrResult.data || "").toLowerCase();
-    if (payload.includes("ayu") || payload.includes("19980810")) return "ayu";
-    if (payload.includes("ades") || payload.includes("yudha") || payload.includes("19951214")) return "ades";
+  /* Identify Ades vs Ayu from QR payload (excluding shared "ayudha" brand word)
+     + lighting-invariant crown region classifier (Ades black hair vs Ayu golden hijab) */
+  let voteHistory = [];
 
-    /* Sample portrait region to the right & slightly above QR code using QR basis vectors */
+  const classifyCard = (qrResult, imgData, width, height) => {
+    const rawPayload = (qrResult.data || "").toLowerCase();
+    const cleanPayload = rawPayload.replace(/ayudha/g, "");
+
+    if (cleanPayload.includes("19980810") || cleanPayload.includes("lestari") || /\bayu\b/.test(cleanPayload)) {
+      return "ayu";
+    }
+    if (cleanPayload.includes("19951214") || cleanPayload.includes("ades") || cleanPayload.includes("yudha")) {
+      return "ades";
+    }
+
+    /* Sample exact crown/head region relative to QR basis vectors:
+       On both 638x1011 ID cards, QR sits at x=9..25%, y=48.5..58.5% (~101x101px)
+       and the top-of-head crown sits at u = 2.75..4.15, v = -1.05..-0.15 */
     const tl = qrResult.location.topLeftCorner;
     const tr = qrResult.location.topRightCorner;
     const bl = qrResult.location.bottomLeftCorner;
@@ -373,35 +458,74 @@
     const vx = bl.x - tl.x;
     const vy = bl.y - tl.y;
 
-    let warmOchreCount = 0;
-    let totalSamples = 0;
     const data = imgData.data;
 
-    for (let iu = 0; iu < 8; iu += 1) {
-      const u = 1.45 + (iu / 7) * 1.45;
+    /* Estimate local card white reference from QR quiet zone just above QR (u=0.2..0.8, v=-0.12) */
+    let refR = 235;
+    let refG = 235;
+    let refB = 235;
+    let refCount = 0;
+    let sumRefR = 0;
+    let sumRefG = 0;
+    let sumRefB = 0;
+    for (let i = 0; i < 6; i += 1) {
+      const u = 0.15 + (i / 5) * 0.7;
+      const sx = Math.round(tl.x + u * ux - 0.1 * vx);
+      const sy = Math.round(tl.y + u * uy - 0.1 * vy);
+      if (sx >= 0 && sy >= 0 && sx < width && sy < height) {
+        const idx = (sy * width + sx) * 4;
+        if (data[idx] > 120 && data[idx + 1] > 120 && data[idx + 2] > 120) {
+          sumRefR += data[idx];
+          sumRefG += data[idx + 1];
+          sumRefB += data[idx + 2];
+          refCount += 1;
+        }
+      }
+    }
+    if (refCount >= 3) {
+      refR = sumRefR / refCount;
+      refG = sumRefG / refCount;
+      refB = sumRefB / refCount;
+    }
+
+    let goldHijabCount = 0;
+    let darkHairCount = 0;
+    let totalSamples = 0;
+
+    for (let iu = 0; iu < 10; iu += 1) {
+      const u = 2.75 + (iu / 9) * 1.4;
       for (let iv = 0; iv < 8; iv += 1) {
-        const v = -0.55 + (iv / 7) * 1.35;
+        const v = -1.05 + (iv / 7) * 0.9;
         const sx = Math.round(tl.x + u * ux + v * vx);
         const sy = Math.round(tl.y + u * uy + v * vy);
         if (sx < 0 || sy < 0 || sx >= width || sy >= height) continue;
 
         const idx = (sy * width + sx) * 4;
-        const r = data[idx];
-        const g = data[idx + 1];
-        const b = data[idx + 2];
+        /* White-balance normalize pixel to 0..255 scale */
+        const r = Math.min(255, (data[idx] / refR) * 240);
+        const g = Math.min(255, (data[idx + 1] / refG) * 240);
+        const b = Math.min(255, (data[idx + 2] / refB) * 240);
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
 
         totalSamples += 1;
-        /* Ayu's signature golden-mustard hijab has strong warm yellow-amber chroma */
-        if (r > 135 && g > 95 && b < 95 && r - b > 52 && g - b > 28) {
-          warmOchreCount += 1;
+        /* Ayu's golden-mustard hijab: strong warm yellow chroma (high R & G, low B) */
+        if (r > 120 && g > 80 && r - b > 55 && g - b > 26) {
+          goldHijabCount += 1;
+        }
+        /* Ades's jet-black hair: very low luminance and neutral chroma */
+        if (lum < 78 && Math.abs(r - b) < 32) {
+          darkHairCount += 1;
         }
       }
     }
 
-    if (totalSamples > 0 && warmOchreCount / totalSamples >= 0.12) {
-      return "ayu";
-    }
-    return "ades";
+    const detected = goldHijabCount > darkHairCount ? "ayu" : "ades";
+
+    /* 5-frame majority smoothing so single camera frame glare never flips identity */
+    voteHistory.push(detected);
+    if (voteHistory.length > 5) voteHistory.shift();
+    const ayuVotes = voteHistory.filter((v) => v === "ayu").length;
+    return ayuVotes > voteHistory.length / 2 ? "ayu" : "ades";
   };
 
   const stopCamera = () => {
@@ -431,7 +555,7 @@
 
     applyPoseTransform();
 
-    if (now - lastScanTick < 55) return;
+    if (now - lastScanTick < 32) return;
     lastScanTick = now;
 
     if (!video || video.readyState < 2 || !canvas || !ctx || typeof window.jsQR !== "function") {
@@ -475,8 +599,8 @@
         const toScreen = (pt) => [pt.x * coverScale + offsetX, pt.y * coverScale + offsetY];
         const dstPts = [toScreen(tl), toScreen(tr), toScreen(br), toScreen(bl)];
 
-        /* Define QR square in local 3D card coordinates relative to card center (0, 0) */
-        const qrSizeLocal = rect.width >= 860 ? 68 : 42;
+        /* Unified QR square in local 3D card coordinates (identical rig on mobile & desktop) */
+        const qrSizeLocal = 68;
         const qrOffX = -qrSizeLocal * 0.78;
         const qrOffY = qrSizeLocal * 0.14;
         const half = qrSizeLocal / 2;
@@ -494,6 +618,17 @@
             pose.tr1 = decomposed.r1;
             pose.tr2 = decomposed.r2;
             pose.tt = decomposed.t;
+
+            /* Update Pokemon GO World Anchor whenever QR is directly observed */
+            pose.anchorR1 = [...decomposed.r1];
+            pose.anchorR2 = [...decomposed.r2];
+            pose.anchorT = [...decomposed.t];
+            if (gyro.available) {
+              pose.anchorAlpha = gyro.alpha;
+              pose.anchorBeta = gyro.beta;
+              pose.anchorGamma = gyro.gamma;
+            }
+
             if (!pose.hasLivePose) {
               pose.r1 = [...decomposed.r1];
               pose.r2 = [...decomposed.r2];
@@ -503,7 +638,11 @@
           }
         }
       }
-    } else if (!isPinned && activeUnit && now - lastDetectedAt > 1600) {
+    } else if (activeUnit && pose.hasLivePose && gyro.available) {
+      /* Pokemon GO mode: keep hologram world-locked at the card's real-world spot even when camera pans away */
+      setStatus(`WORLD LOCKED // ${PROFILES[activeUnit].name}`, true);
+    } else if (activeUnit && !gyro.available && now - lastDetectedAt > 4000) {
+      /* On desktop without gyroscope, release after 4s if card is removed */
       hideHologram();
       setStatus("Arahkan kamera ke ID Card AYUDHA (Ades / Ayu)", false);
     }
@@ -594,6 +733,12 @@
     modal.hidden = false;
     document.body.style.overflow = "hidden";
     closeBtn?.focus();
+
+    /* Unlock iOS 13+ Gyroscope permission inside user click gesture for Pokemon GO World-Lock */
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      DeviceOrientationEvent.requestPermission().catch(() => {});
+    }
+
     startLiveCamera();
   };
 
@@ -626,19 +771,8 @@
   });
 
   pinBtn?.addEventListener("click", () => {
-    isPinned = !isPinned;
-    pinBtn.setAttribute("aria-pressed", String(isPinned));
-    pinBtn.classList.toggle("is-active", isPinned);
-    const pinLabel = pinBtn.querySelector(".ar-btn-label");
-    const nextText = isPinned ? "Lepas" : "Kunci";
-    if (pinLabel) pinLabel.textContent = nextText;
-    else pinBtn.textContent = nextText;
-    if (isPinned) {
-      resetPoseState();
-      orbit.userRotX = 0;
-      orbit.userRotY = 0;
-      orbit.baseScale = 1;
-    }
+    hideHologram();
+    setStatus("Arahkan kamera ke ID Card AYUDHA (Ades / Ayu)", false);
   });
 
   simButtons.forEach((btn) => {
@@ -1051,11 +1185,18 @@
 
   window.addEventListener("deviceorientation", (event) => {
     if (!isOpen) return;
-    if (typeof event.gamma !== "number" || typeof event.beta !== "number") return;
-    const gY = Math.max(-22, Math.min(22, event.gamma * 0.45));
-    const gX = Math.max(-18, Math.min(18, (event.beta - 45) * 0.35));
-    orbit.gyroRotY += (gY - orbit.gyroRotY) * 0.18;
-    orbit.gyroRotX += (-gX - orbit.gyroRotX) * 0.18;
+    if (typeof event.alpha === "number" && typeof event.beta === "number" && typeof event.gamma === "number") {
+      gyro.available = true;
+      gyro.alpha = event.alpha;
+      gyro.beta = event.beta;
+      gyro.gamma = event.gamma;
+
+      /* Subtle gyro parallax in Simulation mode */
+      const gY = Math.max(-22, Math.min(22, event.gamma * 0.45));
+      const gX = Math.max(-18, Math.min(18, (event.beta - 45) * 0.35));
+      orbit.gyroRotY += (gY - orbit.gyroRotY) * 0.18;
+      orbit.gyroRotX += (-gX - orbit.gyroRotX) * 0.18;
+    }
   });
 
   window.addEventListener("keydown", (event) => {

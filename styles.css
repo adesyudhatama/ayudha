@@ -3773,9 +3773,6 @@ main,
   width: 100%;
   height: 100dvh;
   overflow: hidden;
-  perspective: 900px;
-  perspective-origin: 50% 50%;
-  transform-style: preserve-3d;
   touch-action: none;
   background: radial-gradient(circle at 50% 45%, #0c1d2b 0%, #050910 72%);
 }
@@ -3789,18 +3786,16 @@ main,
   z-index: 1;
 }
 
-/* Simulation Card Backdrop */
+/* Simulation Card Backdrop (identical 3D space on mobile & desktop) */
 .ar-sim-stage {
   position: absolute;
   inset: 0;
   z-index: 2;
   display: grid;
   place-items: center;
-  padding: 62px 12px 130px;
-  perspective: 900px;
-  perspective-origin: 50% 50%;
+  padding: 0;
   background:
-    radial-gradient(circle at 50% 48%, rgba(56, 232, 255, 0.14), transparent 54%),
+    radial-gradient(circle at 50% 50%, rgba(56, 232, 255, 0.14), transparent 54%),
     linear-gradient(180deg, #07111a 0%, #04080f 100%);
 }
 
@@ -3809,7 +3804,7 @@ main,
 }
 
 .ar-sim-card-wrap {
-  width: 92px;
+  width: 220px;
   transform-style: preserve-3d;
   will-change: transform;
   filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.78));
@@ -3879,14 +3874,14 @@ main,
   50% { top: 92%; opacity: 1; }
 }
 
-/* ── Iron Man J.A.R.V.I.S. Split-Wing Callout Hologram (Zero Card Overlap) ─ */
+/* ── Iron Man J.A.R.V.I.S. Split-Wing 3D Hologram (Identical Mobile & Desktop) ─ */
 .holo-anchor {
   position: absolute;
   left: 50%;
-  top: calc(50% - 34px);
+  top: 50%;
   z-index: 6;
-  width: min(420px, calc(100vw - 24px));
-  transform-origin: center center;
+  width: 1140px;
+  transform-origin: 0 0;
   transform-style: preserve-3d;
   will-change: transform, opacity;
   pointer-events: none;
@@ -3898,9 +3893,10 @@ main,
 
 .holo-split-stage {
   display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: auto 204px auto;
+  grid-template-columns: 360px 380px 360px;
+  grid-template-rows: auto;
   align-items: center;
+  justify-content: center;
   gap: 0;
   transform-style: preserve-3d;
 }
@@ -3909,8 +3905,8 @@ main,
   position: relative;
   display: grid;
   place-items: center;
-  width: 100%;
-  height: 100%;
+  width: 380px;
+  height: 370px;
   transform-style: preserve-3d;
   pointer-events: none;
 }
@@ -3927,8 +3923,8 @@ main,
 
 .holo-emitter-ring {
   position: absolute;
-  width: 132px;
-  height: 132px;
+  width: 220px;
+  height: 220px;
   border-radius: 50%;
   border: 1.5px dashed rgba(56, 232, 255, 0.55);
   box-shadow: 0 0 22px rgba(56, 232, 255, 0.25), inset 0 0 18px rgba(56, 232, 255, 0.18);
@@ -3937,8 +3933,8 @@ main,
 }
 
 .holo-emitter-ring--inner {
-  width: 96px;
-  height: 96px;
+  width: 164px;
+  height: 164px;
   border-style: solid;
   border-color: rgba(255, 102, 163, 0.45) transparent rgba(56, 232, 255, 0.65) transparent;
   transform: translateZ(14px);
@@ -3947,38 +3943,32 @@ main,
 
 .holo-emitter-beam {
   position: absolute;
-  width: 110px;
-  height: 54px;
-  background: linear-gradient(180deg, rgba(56, 232, 255, 0.22) 0%, rgba(255, 102, 163, 0.04) 100%);
-  border-left: 1px solid rgba(56, 232, 255, 0.4);
-  border-right: 1px solid rgba(255, 102, 163, 0.35);
+  width: 136px;
+  height: 68px;
+  background: linear-gradient(180deg, rgba(56, 232, 255, 0.24) 0%, rgba(255, 102, 163, 0.04) 100%);
+  border-left: 1px solid rgba(56, 232, 255, 0.45);
+  border-right: 1px solid rgba(255, 102, 163, 0.4);
   transform-origin: center bottom;
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
 .holo-emitter-beam--1 {
-  transform: translateZ(28px) rotateX(90deg);
+  transform: translateZ(34px) rotateX(90deg);
 }
 
 .holo-emitter-beam--2 {
-  transform: translateZ(28px) rotateY(90deg) rotateX(90deg);
+  transform: translateZ(34px) rotateY(90deg) rotateX(90deg);
 }
 
 .holo-callout-svg {
-  width: 100%;
-  height: 100%;
+  width: 380px;
+  height: 370px;
   overflow: visible;
-  transform: translateZ(18px);
+  transform: translateZ(20px);
 }
 
 .holo-callout-desktop {
-  display: none;
-}
-
-.holo-callout-mobile {
   display: block;
-  width: 224px;
-  height: 204px;
 }
 
 .holo-wing {
@@ -3988,11 +3978,11 @@ main,
 }
 
 .holo-wing--left .holo-card-shell {
-  transform: translateZ(54px) rotateX(7deg);
+  transform: translateZ(72px) rotateY(12deg);
 }
 
 .holo-wing--right .holo-card-shell {
-  transform: translateZ(54px) rotateX(-7deg);
+  transform: translateZ(72px) rotateY(-12deg);
 }
 
 /* Stage 1 (0ms -> 340ms): Animated Mecha Callout Lines shooting OUT from card */
@@ -4085,7 +4075,7 @@ main,
 
 .holo-card {
   position: relative;
-  padding: 11px 13px 11px;
+  padding: 18px 18px 16px;
   background: linear-gradient(160deg, rgba(8, 28, 42, 0.92) 0%, rgba(5, 16, 26, 0.94) 100%);
   clip-path: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
   overflow: hidden;
@@ -4119,12 +4109,12 @@ main,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 7px;
-  margin-bottom: 9px;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
   border-bottom: 1px solid rgba(56, 232, 255, 0.25);
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: 0.68rem;
 }
 
 .holo-unit-tag {
@@ -4156,13 +4146,13 @@ main,
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 14px;
 }
 
 .holo-portrait-shell {
   position: relative;
-  width: 84px;
-  height: 84px;
+  width: 116px;
+  height: 116px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -4181,8 +4171,8 @@ main,
 }
 
 .holo-portrait-frame {
-  width: 72px;
-  height: 72px;
+  width: 100px;
+  height: 100px;
   background: radial-gradient(circle at 50% 85%, rgba(56, 232, 255, 0.34), rgba(6, 20, 32, 0.96) 72%);
   border: 1.5px solid rgba(56, 232, 255, 0.72);
   box-shadow: inset 0 0 18px rgba(56, 232, 255, 0.28);
@@ -4242,12 +4232,12 @@ main,
   z-index: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-top: 9px;
+  gap: 8px;
+  margin-top: 14px;
 }
 
 .holo-meta-cell {
-  padding: 6px 8px;
+  padding: 9px 11px;
   background: rgba(56, 232, 255, 0.06);
   border: 1px solid rgba(56, 232, 255, 0.24);
 }
@@ -4255,17 +4245,17 @@ main,
 .holo-meta-cell span {
   display: block;
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.62rem;
   letter-spacing: 0.06em;
   color: #7df2ff;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 
 .holo-meta-cell strong {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  line-height: 1.28;
+  line-height: 1.32;
   color: #f0fcff;
 }
 
@@ -4273,18 +4263,18 @@ main,
   position: relative;
   z-index: 1;
   display: grid;
-  gap: 7px;
+  gap: 11px;
 }
 
 .holo-skill-row {
   display: grid;
-  gap: 4px;
+  gap: 5px;
 }
 
 .holo-skill-head {
   display: flex;
   justify-content: space-between;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   line-height: 1.2;
   color: #e8fbff;
 }
@@ -4296,7 +4286,7 @@ main,
 
 .holo-skill-bar {
   position: relative;
-  height: 6px;
+  height: 7px;
   background: rgba(56, 232, 255, 0.14);
   overflow: hidden;
 }
@@ -4792,40 +4782,8 @@ main,
   gap: 8px;
 }
 
-/* Tablet Intermediate State (600px - 859px) */
+/* Tablet & Desktop Command Dock State (>= 600px) */
 @media (min-width: 600px) {
-  .holo-anchor {
-    width: min(500px, calc(100vw - 32px));
-    top: calc(50% - 16px);
-  }
-
-  .holo-split-stage {
-    grid-template-rows: auto 224px auto;
-  }
-
-  .holo-callout-mobile {
-    width: 248px;
-    height: 224px;
-  }
-
-  .ar-sim-card-wrap {
-    width: 110px;
-  }
-
-  .holo-card {
-    padding: 15px 16px 14px;
-  }
-
-  .holo-portrait-shell {
-    width: 98px;
-    height: 98px;
-  }
-
-  .holo-portrait-frame {
-    width: 86px;
-    height: 86px;
-  }
-
   .ar-dock-chassis {
     display: flex;
     align-items: center;
@@ -4851,125 +4809,6 @@ main,
 
   .ar-capture-toast {
     bottom: 84px;
-  }
-}
-
-/* Desktop Split-Wing State (>= 860px) */
-@media (min-width: 860px) {
-  .ar-sim-stage {
-    padding: 0;
-  }
-
-  .ar-sim-card-wrap {
-    width: 220px;
-  }
-
-  .holo-anchor {
-    top: 50%;
-    width: min(1140px, calc(100vw - 24px));
-  }
-
-  .holo-split-stage {
-    grid-template-columns: minmax(0, 360px) 380px minmax(0, 360px);
-    grid-template-rows: auto;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .holo-center-window {
-    width: 380px;
-    height: 370px;
-  }
-
-  .holo-callout-desktop {
-    display: block;
-    width: 380px;
-    height: 370px;
-  }
-
-  .holo-callout-mobile {
-    display: none;
-  }
-
-  .holo-card {
-    padding: 18px 18px 16px;
-  }
-
-  .holo-card-top {
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-    font-size: 0.68rem;
-  }
-
-  .holo-identity-row {
-    gap: 14px;
-  }
-
-  .holo-portrait-shell {
-    width: 116px;
-    height: 116px;
-  }
-
-  .holo-portrait-frame {
-    width: 100px;
-    height: 100px;
-  }
-
-  .holo-meta-row {
-    gap: 8px;
-    margin-top: 14px;
-  }
-
-  .holo-meta-cell {
-    padding: 9px 11px;
-  }
-
-  .holo-meta-cell span {
-    font-size: 0.62rem;
-    margin-bottom: 3px;
-  }
-
-  .holo-meta-cell strong {
-    font-size: 0.78rem;
-  }
-
-  .holo-skills {
-    gap: 11px;
-  }
-
-  .holo-skill-head {
-    font-size: 0.78rem;
-  }
-
-  .holo-skill-bar {
-    height: 7px;
-  }
-
-  .holo-links {
-    margin-top: 14px;
-  }
-
-  .holo-link-btn {
-    min-height: 40px;
-    font-size: 0.82rem;
-  }
-
-  .holo-emitter-ring {
-    width: 220px;
-    height: 220px;
-  }
-
-  .holo-emitter-ring--inner {
-    width: 164px;
-    height: 164px;
-  }
-
-  .holo-wing--left .holo-card-shell {
-    transform: translateZ(72px) rotateY(12deg);
-  }
-
-  .holo-wing--right .holo-card-shell {
-    transform: translateZ(72px) rotateY(-12deg);
   }
 }
 
