@@ -64,7 +64,16 @@
   let lastTriggerEl = null;
   let scanRaf = null;
   let lastScanTick = 0;
-  let voteHistory = [];
+  let isDetecting = false;
+  let barcodeDetector = null;
+
+  if (typeof window.BarcodeDetector === "function") {
+    try {
+      barcodeDetector = new window.BarcodeDetector({ formats: ["qr_code"] });
+    } catch {
+      barcodeDetector = null;
+    }
+  }
 
   let lastCaptureUrl = null;
   let lastCaptureBlob = null;
@@ -169,11 +178,7 @@
       }
     }
 
-    const detected = goldHijabCount > darkHairCount ? "ayu" : "ades";
-    voteHistory.push(detected);
-    if (voteHistory.length > 3) voteHistory.shift();
-    const ayuVotes = voteHistory.filter((v) => v === "ayu").length;
-    return ayuVotes > voteHistory.length / 2 ? "ayu" : "ades";
+    return goldHijabCount > darkHairCount ? "ayu" : "ades";
   };
 
   /* Open Google <model-viewer> 3D Hologram & ARCore / ARKit Stage */
@@ -206,22 +211,54 @@
     );
   };
 
-  const scanLoop = (now) => {
-    if (!isOpen || mode !== "scan") return;
-    scanRaf = window.requestAnimationFrame(scanLoop);
-
-    if (now - lastScanTick < 45) return;
-    lastScanTick = now;
-
-    if (!video || video.readyState < 2 || !canvas || !ctx || typeof window.jsQR !== "function") {
-      return;
-    }
+  const runDetectionPass = async () => {
+    if (!video || video.readyState < 2 || !canvas || !ctx) return;
 
     const vw = video.videoWidth;
     const vh = video.videoHeight;
     if (!vw || !vh) return;
 
-    const targetW = Math.min(480, vw);
+    /* 1. Primary: Native Hardware BarcodeDetector (Google ML Kit on Android Chrome - instant & tiny-QR capable) */
+    if (barcodeDetector) {
+      try {
+        const codes = await barcodeDetector.detect(video);
+        if (!isOpen || mode !== "scan") return;
+        if (codes && codes.length > 0) {
+          const hit = codes[0];
+          const pts = hit.cornerPoints;
+          if (pts && pts.length >= 4) {
+            const sampleW = Math.min(720, vw);
+            const sampleH = Math.round((vh / vw) * sampleW);
+            const scale = sampleW / vw;
+            if (canvas.width !== sampleW || canvas.height !== sampleH) {
+              canvas.width = sampleW;
+              canvas.height = sampleH;
+            }
+            ctx.drawImage(video, 0, 0, sampleW, sampleH);
+            const frame = ctx.getImageData(0, 0, sampleW, sampleH);
+            const normalizedQr = {
+              data: hit.rawValue || "",
+              location: {
+                topLeftCorner: { x: pts[0].x * scale, y: pts[0].y * scale },
+                topRightCorner: { x: pts[1].x * scale, y: pts[1].y * scale },
+                bottomRightCorner: { x: pts[2].x * scale, y: pts[2].y * scale },
+                bottomLeftCorner: { x: pts[3].x * scale, y: pts[3].y * scale }
+              }
+            };
+            const unit = classifyCard(normalizedQr, frame, sampleW, sampleH);
+            openModelStage(unit, true);
+            return;
+          }
+        }
+      } catch {
+        barcodeDetector = null;
+      }
+    }
+
+    /* 2. Fallback: High-Resolution jsQR (760px wide so small 16% ID-card QR stays crisp) */
+    if (typeof window.jsQR !== "function") return;
+
+    const targetW = Math.min(760, vw);
     const targetH = Math.round((vh / vw) * targetW);
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
@@ -234,16 +271,26 @@
 
     if (qr) {
       const unit = classifyCard(qr, frame, targetW, targetH);
-      if (voteHistory.length >= 2) {
-        openModelStage(unit, true);
-      }
+      openModelStage(unit, true);
     }
+  };
+
+  const scanLoop = (now) => {
+    if (!isOpen || mode !== "scan") return;
+    scanRaf = window.requestAnimationFrame(scanLoop);
+
+    if (isDetecting || now - lastScanTick < 90) return;
+    lastScanTick = now;
+    isDetecting = true;
+    runDetectionPass().finally(() => {
+      isDetecting = false;
+    });
   };
 
   const startLiveScanner = async () => {
     mode = "scan";
     activeUnit = null;
-    voteHistory = [];
+    isDetecting = false;
     updateActiveButtons("scan");
     if (modelStage) modelStage.hidden = true;
     if (hudChrome) hudChrome.hidden = false;
@@ -266,8 +313,8 @@
       stream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: { ideal: facingMode },
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
         },
         audio: false
       });
@@ -277,9 +324,15 @@
         return;
       }
 
+      /* Enable continuous autofocus if camera hardware supports it (crucial for small ID-card QR) */
+      const track = stream.getVideoTracks()[0];
+      if (track && typeof track.applyConstraints === "function") {
+        track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
+      }
+
       video.srcObject = stream;
       await video.play();
-      setStatus("Arahkan kamera ke ID Card AYUDHA (Ades / Ayu)", false);
+      setStatus("Arahkan kamera ke QR pada ID Card AYUDHA", false);
       scanRaf = window.requestAnimationFrame(scanLoop);
     } catch (err) {
       const denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
